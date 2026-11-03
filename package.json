@@ -90,7 +90,7 @@
     "schema:check": "node scripts/schema-check/check.js"
   },
   "dependencies": {
-    "@carbonenginejs/runtime": "^0.2.0-alpha.0",
+    "@carbonenginejs/runtime": "file:../runtime/npm",
     "better-sqlite3": "^11.10.0",
     "unzipper": "^0.12.5"
   },
