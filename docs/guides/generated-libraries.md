@@ -102,7 +102,7 @@ is why the entry points read `.env`.
 
 ## Library shapes
 
-When `--out` is omitted, `build:audio` installs `audio_v2.json`, with its
+When `--out` is omitted, `build:audio` installs `audio_v3.json`, with its
 deterministic gzip sibling, in the exact-build custom cache that its repository
 and local HTTP routes read. Pass `--out` for distribution builds. Each library is
 described in the JSDoc of the classes that build and serve it:
