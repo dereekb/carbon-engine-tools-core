@@ -6,9 +6,8 @@
 //   - "class-file-unparseable"                       -> exit 4
 // Everything else (usage) is handled by the CLI layer.
 //
-// See format-carbon carbon-class SPEC Part B. Mapping tables port from the retired
-// testbed (carbonTypes.js inferCarbonTypeFromCpp, seed-space-object-factory-runtime.mjs
-// io/type maps, convert.cjs cpp-default parsers).
+// See format-carbon carbon-class SPEC Part B. C++ spelling, IO/type and default
+// mappings are owned by this emitter; they are not runtime conversion APIs.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -552,7 +551,7 @@ function parseSchemaDefault(def, kind, context = {})
 }
 
 // ---------------------------------------------------------------------------
-// C++ type -> @type.* kind mapping (ported from carbonTypes.js:131-209)
+// C++ type spelling -> emitted @type.* kind
 // ---------------------------------------------------------------------------
 
 function normalizeCppType(cppType)
@@ -2848,17 +2847,16 @@ function parseDefine(src)
     // § 00 forms: `be.define`, `be.interface` and `meta.carbon` take the registered name, as a decorator or as the call `be.define("X")(Class)`;
     // `blue.define` and `meta.define` stay readable.
     const decorator = src.match(/@(?:[A-Za-z_$][\w$]*\.)*(type|types|meta|blue|be)\.(define|carbon|interface)\(\s*(\{[\s\S]*?\}|"[^"]*"|'[^']*'|[A-Za-z_$][\w$]*)\s*\)/)
-        ?? src.match(/^(?:CjsSchema\.)?(meta|be|exposure)\.(define|carbon|interface)\(\s*("[^"]*"|'[^']*')\s*\)\(\s*[A-Za-z_$][\w$]*\s*\)/m);
-    // The call: `meta.define(Class, { ... })` (`be.` for Carbon's), or the `CjsSchema.` spelling the schema keeps for
-    // callers outside the runtime. Always an owner prefix: a bare `define(` is any helper of that name.
-    const call = src.match(/(?<![\w$.])(?:CjsSchema\.(?:(blue|meta)\.)?|(meta|be)\.)define\(\s*[A-Za-z_$][\w$]*\s*,\s*(\{[\s\S]*?\})\s*\)/);
+        ?? src.match(/^(meta|be|exposure)\.(define|carbon|interface)\(\s*("[^"]*"|'[^']*')\s*\)\(\s*[A-Za-z_$][\w$]*\s*\)/m);
+    // The call: `meta.define(Class, { ... })` (`be.` for Carbon's). A bare `define(` is any helper of that name.
+    const call = src.match(/(?<![\w$.])(meta|be)\.define\(\s*[A-Za-z_$][\w$]*\s*,\s*(\{[\s\S]*?\})\s*\)/);
     const match = decorator ?? call;
     const empty = { className: null, carbon: null, modelledOn: null, blue: false };
     if (!match) return empty;
     const verb = decorator ? decorator[2] : "define";
-    const owner = decorator ? decorator[1] : call[1] ?? call[2];
+    const owner = decorator ? decorator[1] : call[1];
     const blue = owner === "blue" || owner === "be" || owner === "exposure";
-    const arg = (decorator ? decorator[3] : call[3]).trim();
+    const arg = (decorator ? decorator[3] : call[2]).trim();
     if (arg.startsWith("{"))
     {
         const nameMatch = arg.match(/\bname\s*:\s*["']([^"']+)["']/);
@@ -3202,8 +3200,8 @@ function parseTypeArg(value)
     return stripQuotes(trimmed);
 }
 
-// Same kind aliases as runtime schema/types/carbonTypes.js. A built-in value
-// name in a collection remains a value; only class names denote references.
+// Emitted decorator aliases: a built-in value name in a collection remains
+// a value; only class names denote references.
 const TYPE_ARG_KIND_ALIASES = Object.freeze({
     bool: "boolean", float: "float32", double: "float64",
     vec2: "vector2", vec3: "vector3", vec4: "vector4",

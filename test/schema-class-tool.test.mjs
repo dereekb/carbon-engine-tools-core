@@ -20,7 +20,7 @@ test("resource syntax normalizes to an object reference descriptor through type 
     const descriptor = { kind: "rootRef", className: "TriGeometryRes", runtimeOnly: true };
     assert.equal(KNOWN_TYPE_KINDS.has("resource"), false);
     for (const spelling of ["@meta.type.resource(TriGeometryRes)", "@meta.type.resource('TriGeometryRes')",
-        '@CjsSchema.type.resource("TriGeometryRes")'])
+        '@type.resource("TriGeometryRes")'])
     {
         const parsed = parseClassFile(`export class Fixture {\n${spelling}\n_geometryRes = null;\n}`);
         const field = parsed.fields[0];
@@ -799,7 +799,7 @@ test("the define metadata is read from the decorator and from the call form alik
     assert.equal(called.define.className, "Tr2TextureALStub");
     assert.equal(called.define.blue, false);
 
-    // Carbon's exposure through be, and the CjsSchema spelling the runtime keeps for callers outside it.
+    // Carbon's exposure uses be; the removed CjsSchema facade is not a declaration owner.
     const carbon = parseClassFile([
         "export class Tr2Exposed {}",
         "be.define(Tr2Exposed, { name: \"Tr2Exposed\" });"
@@ -813,7 +813,7 @@ test("the define metadata is read from the decorator and from the call form alik
         "CjsSchema.define(Tr2Legacy, { name: \"Tr2Legacy\" });"
     ].join("\n"));
 
-    assert.equal(legacy.define.className, "Tr2Legacy");
+    assert.equal(legacy.define.className, null);
 
     // A bare define( is any helper of that name, never a class define.
     const bare = parseClassFile([

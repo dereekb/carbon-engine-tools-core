@@ -225,7 +225,7 @@ export function parseClassLineage(src, jsClassName, classIndex)
     for (const match of decorators.matchAll(/@(?:[A-Za-z_$][\w$]*\.)*be\.(mapInterface|exposureChainTo)\s*\(([^)]*)\)/g))
         take(match[1] === "mapInterface" ? "interface" : "chainTo", match[2]);
     // The post-class bag, `be.define({ ..., chainTo: P })(Class)`, names its chain as the bag's `chainTo` field.
-    const beCall = new RegExp(`\\b(?:CjsSchema\\.exposure\\.|be\\.)(define|interface|mapInterface|exposureChainTo|chainTo|inherit)\\s*\\(([^)]*)\\)\\s*\\(\\s*${name}\\s*\\)`, "g");
+    const beCall = new RegExp(`(?<![\\w$.])be\\.(define|interface|mapInterface|exposureChainTo|chainTo|inherit)\\s*\\(([^)]*)\\)\\s*\\(\\s*${name}\\s*\\)`, "g");
     for (const match of src.slice(classIndex).matchAll(beCall))
     {
         if (match[1] === "define" || match[1] === "interface")
