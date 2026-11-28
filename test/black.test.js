@@ -74,6 +74,6 @@ test("CjsToolBlack registers runtime classes so struct lists resolve their layou
 {
     const { blue } = await import("@carbonenginejs/runtime/blue");
     // Tr2Effect.constParameters is a struct list whose layout lives on the class.
-    assert.ok(blue.classes.Get("Tr2Effect"), "Tr2Effect must be registered before any Black read");
-    assert.ok(blue.classes.Get("Tr2ConstantEffectParameter"));
+    assert.ok(blue.classes.GetClassRegistration("Tr2Effect")?.type ?? null, "Tr2Effect must be registered before any Black read");
+    assert.ok(blue.classes.GetClassRegistration("Tr2ConstantEffectParameter")?.type ?? null);
 });
