@@ -1,3 +1,4 @@
+import { blue } from "@carbonenginejs/runtime/blue";
 import { EveSOF, EveSOFDNA } from "@carbonenginejs/runtime/sof";
 import { CjsToolBlueHost } from "../indexing/CjsToolBlueHost.js";
 import { PrepareSofDefaults } from "./ExpandSofDefaults.js";
@@ -155,7 +156,7 @@ export class CjsToolSofRepository
                 },
                 resFileIndex,
             });
-            await sof.InitializeAsync();
+            await sof.Initialize(blue);
             library = (await sof.GetSofLibraryBuilder());
         }
 
@@ -459,7 +460,7 @@ export class CjsToolSofCatalog
     async BuildValuesAsync(dna, options = {})
     {
         const value = RequireDna(dna);
-        const values = await this.#sof.BuildValuesFromDNAAsync(value, options);
+        const values = await this.#sof.BuildValuesFromDNA(value, options);
 
         if (values === null)
         {

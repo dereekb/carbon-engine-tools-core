@@ -73,8 +73,7 @@ test("opens and reuses one GPU-free exact-build SOF catalog", async () =>
                         : {}),
                 };
             };
-            sof.BuildValuesFromDNA = buildValues;
-            sof.BuildValuesFromDNAAsync = async (dna, options) =>
+            sof.BuildValuesFromDNA = async (dna, options) =>
                 buildValues(dna, options);
 
             return sof;
@@ -228,7 +227,11 @@ test("defaults to generic-first SOF loading and fetches indexed records on deman
                 },
             };
 
-            sof.InitializeAsync = () => lazySource(genericPath);
+            sof.Initialize = services =>
+            {
+                assert.equal(services, blue);
+                return lazySource(genericPath);
+            };
             sof.GetSofLibraryBuilder = () => library;
             return sof;
         },
@@ -313,7 +316,10 @@ test("lazy loading probes the resfile index for materials, so an unpublished one
         {
             exists = options.lazyData.exists;
             const sof = (await EveSOF.Create({ data: CreateData() }));
-            sof.InitializeAsync = async () => {};
+            sof.Initialize = async services =>
+            {
+                assert.equal(services, blue);
+            };
             sof.GetSofLibraryBuilder = () => ({});
             return sof;
         },
@@ -355,7 +361,10 @@ test("SOF files load through Blue's resMan under the build's own protocol, never
             {
                 lazySource = options.lazyData.source;
                 const sof = await EveSOF.Create({ data: CreateData() });
-                sof.InitializeAsync = async () => {};
+                sof.Initialize = async services =>
+                {
+                    assert.equal(services, blue);
+                };
                 sof.GetSofLibraryBuilder = () => ({});
                 return sof;
             },

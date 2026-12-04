@@ -15,17 +15,14 @@ test("builds plain SOF model values as the recommended boundary", async () =>
         },
         sde: { ResolveDna: value => `${value.hull}:${value.faction}:${value.race}` },
         sof: {
-            BuildValuesFromDNA(dna, options)
-            {
-                seen.push(options.populateDefaults === true);
-                return { _type: "EveShip2", _id: 1, dna, mesh: { _type: "Tr2Mesh" } };
-            },
-            async BuildValuesFromDNAAsync(dna, options)
+            async BuildValuesFromDNA(dna, options)
             {
                 seen.push(options.populateDefaults === true);
                 return {
                     _type: "EveShip2",
+                    _id: 1,
                     dna,
+                    mesh: { _type: "Tr2Mesh" },
                     ...(options.populateDefaults ? { display: true } : {}),
                 };
             }

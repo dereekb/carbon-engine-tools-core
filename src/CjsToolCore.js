@@ -70,7 +70,7 @@ export class CjsToolCore
     /** Returns the complete async plain model-values graph. */
     async BuildSofValuesAsync(dna, options = {})
     {
-        return ValidateValues(await this.sof.BuildValuesFromDNAAsync(
+        return ValidateValues(await this.sof.BuildValuesFromDNA(
             RequireDna(dna),
             options,
         ));
