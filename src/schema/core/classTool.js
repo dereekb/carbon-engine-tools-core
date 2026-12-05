@@ -1754,7 +1754,7 @@ export function schemaBaseClassForDoc(doc, options = {})
 const EDIT_FLAG_ORDER = [ "READ", "WRITE", "NOTIFY", "HIDDEN", "PERSIST", "RPERSIST" ];
 const EDIT_FLAG_ALIASES = { READWRITE: [ "READ", "WRITE" ], PERSISTONLY: [ "HIDDEN", "PERSIST" ] };
 
-// The flags each runtime `@blue.<name>` decorator sets.
+// The flags each edit-flag name sets: `@meta.<name>`, `be.<FLAG>` rows and the legacy `@blue.<name>`.
 const EDIT_DECORATOR_FLAGS = {
     none: [],
     read: [ "READ" ],
@@ -2365,7 +2365,7 @@ export function deriveExpectedFields(doc, options = {})
         const cppType = property.cppType || property.getterReturnType || property.setterParameterType || property.setterValueType || null;
         if (!isUsefulCppType(cppType)) continue;
         const kindInfo = inferKindFromCpp(cppType, name, schemaRoot, declaredOn || className);
-        // The raw-pointer ruling is for stored members; a live accessor hands out the reference.
+        // A raw pointer is weak only as a stored member; a live accessor hands out the reference.
         if (kindInfo.kind === "rootWeak" && /\*\s*$/.test(normalizeCppType(cppType))) kindInfo.kind = "rootRef";
         // blueexposure/include/BlueExposureMacrosPython.h: MAP_PROPERTY is
         // READWRITE, MAP_PROPERTY_READONLY is READ and MAP_PROPERTY_PERSISTED is
@@ -2771,7 +2771,7 @@ export function parseClassFile(rawText, options = {})
                     continue;
                 }
                 // `@blue.abstract` is a Carbon pure virtual: Carbon's method stamp
-                // plus implementation status `abstract` (ruling 2026-10-17).
+                // plus implementation status `abstract`.
                 if (namespace === "blue" && name === "abstract")
                 {
                     pending.push({ ns: "carbon", name: "method", arg: undefined });
@@ -2842,7 +2842,7 @@ export function parseClassFile(rawText, options = {})
 // donor, and should not be compared against one.
 function parseDefine(src)
 {
-    // Ruling 2026-10-15: `blue.define` stamps a Carbon class, `meta.define` declares ours; `donors`
+    // `blue.define` stamps a Carbon class, `meta.define` declares ours; `donors`
     // names the Carbon class a renamed port replicates (blue) or the classes ours is built from (meta).
     // § 00 forms: `be.define`, `be.interface` and `meta.carbon` take the registered name, as a decorator or as the call `be.define("X")(Class)`;
     // `blue.define` and `meta.define` stay readable.
@@ -3764,7 +3764,7 @@ function compareMethods(expectedMethods, parsedMethods, credited = new Set())
                 severity: "error",
                 symbol: "cross",
                 notes: [`schema exposes ${expected.name}${expected.target && expected.target !== expected.name ? ` -> ${expected.target}` : ""}`,
-                    ...(variants.length ? [ `overload variants ${variants.join(", ")} exist; the exposed bare name is still required, as the router of agent-rules 9` ] : [])],
+                    ...(variants.length ? [ `overload variants ${variants.join(", ")} exist; the exposed bare name is still required, as the overload router` ] : [])],
                 expected: exportExpectedMethod(expected),
                 actual: null
             });
@@ -3782,7 +3782,7 @@ function compareMethods(expectedMethods, parsedMethods, credited = new Set())
         {
             notes.push(expectsRename
                 ? `expected @meta.renamed("${expected.name}")`
-                : "expected @blue.method");
+                : "expected a mapMethod exposure row");
         }
         if (actual.implStatusNames.length === 0)
         {
@@ -4496,7 +4496,7 @@ export function renderClassFile(expected, options = {})
     lines.push("");
     lines.push("}");
     lines.push("");
-    const used = [ "meta", "type", "blue" ].filter(name => lines.some(line => line.trimStart().startsWith(`@${name}.`)));
+    const used = [ "meta", "type" ].filter(name => lines.some(line => line.trimStart().startsWith(`@${name}.`)));
     lines[schemaImport] = used.length ? `import { ${used.join(", ")} } from "@carbonenginejs/runtime/schema";` : "";
     // The exposure decorators are `be`, a second import from the runtime's #be alias.
     if (lines.some(line => line.trimStart().startsWith("@be."))) lines[schemaImport] = [ 'import { exposure as be } from "#be";', lines[schemaImport] ].join("\n");

@@ -207,7 +207,7 @@ test("real Carbon: EveChildCloud2 maps nine interfaces and ends its table; Stret
 });
 
 // ---------------------------------------------------------------------------
-// Overloads (agent-rules rule 9)
+// Overloads
 // ---------------------------------------------------------------------------
 
 const param = (type, name) => ({ type, name });

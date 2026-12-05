@@ -3,7 +3,7 @@
 // overload sets map onto `Name__Discriminator` methods.
 //
 // Sources of the rules:
-// - extends / inherit: cppctamber ruling 2026-10-11 - `extends` is the base that
+// - extends / inherit: `extends` is the base that
 //   CARRIES STATE (Carbon's concrete base, even when Carbon lists interfaces
 //   first, `AudEmitter : IBlueEventListener, ..., AudGameObjResource`,
 //   AudEmitter.h:23), every other base comes through `@blue.inherit`, and
@@ -12,8 +12,8 @@
 //   and `EXPOSURE_END()` / `EXPOSURE_CHAINTO( P )` (BlueExposureMacros.h:129-175).
 //   Every exposed class carries its own table: one that inherits IRoot's would
 //   answer QueryInterface as IRoot.
-// - overloads: docs/agent-rules.md rule 9 (`CarbonName__Discriminator`, the
-//   bare name kept by one overload or used as a router, type-tagged funnels).
+// - overloads: `CarbonName__Discriminator`, the bare name kept by one
+//   overload or used as a router, type-tagged funnels.
 import fs from "node:fs";
 import path from "node:path";
 
@@ -421,14 +421,14 @@ export function compareLineage(lineage, parsed, options = {})
 }
 
 // ---------------------------------------------------------------------------
-// Overloads (agent-rules rule 9)
+// Overloads
 // ---------------------------------------------------------------------------
 
 const typeKey = type => String(type || "").replace(/\bconst\b/g, "").replace(/[&*\s]/g, "");
 
 // Parameter types a JavaScript value carries without a wrapper: numbers, booleans,
 // strings and Carbon's string types. `uint32_t` is NOT native - JS cannot tell it
-// from a float (agent-rules 9), so an integer overload never keeps the bare name.
+// from a float, so an integer overload never keeps the bare name.
 const NATIVE_TYPE = /^(float|double|bool|char|wchar_t|BlueSharedString|BlueString|std::string|std::wstring|BeString|BeWString)$/;
 
 /** A parameter type as JavaScript sees it: every string type is one, float and double are one. */
@@ -465,7 +465,7 @@ export function deriveOverloadSets(doc)
         if ((method.parameters || []).some(parameter => /^[A-Z]$/.test(typeKey(parameter.type)))) continue;
         // JavaScript has one string type and one number type for floating point: overloads
         // that differ only there (`SetName( const char* )` / `SetName( const BlueSharedString& )`,
-        // EveLocator2.h:22-26) are one JS method. Integers stay distinct (agent-rules 9).
+        // EveLocator2.h:22-26) are one JS method. Integers stay distinct.
         const key = (method.parameters || []).map(parameter => jsTypeKey(parameter.type)).join(",");
         if (!byName.has(name)) byName.set(name, new Map());
         if (!byName.get(name).has(key)) byName.get(name).set(key, method);
@@ -481,7 +481,7 @@ const words = text => String(text || "")
 
 const signature = method => `${method.cppName || method.target}(${(method.parameters || []).map(parameter => parameter.type).join(", ")})`;
 
-// Discriminator words that name a C++ type by meaning (agent-rules 9: `GetValueAt__Ticks` for `Be::Time`).
+// Discriminator words that name a C++ type by meaning (`GetValueAt__Ticks` for `Be::Time`).
 const DISCRIMINATOR_TYPE_WORDS = { ticks: [ "time" ] };
 
 /** How well a discriminator names an overload: its words found in the parameter types and names. */

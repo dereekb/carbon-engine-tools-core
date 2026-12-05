@@ -504,12 +504,8 @@ export class CjsToolSkinrStore
     }
 
     /**
-     * One listing as it stands, or null.
-     *
-     * It answered a HISTORY - every sighting, oldest first - back when the
-     * store kept one row per sighting. It keeps one row per listing now
-     * (cppctamber, 2026-08-31), so the honest answer is the current record and
-     * the method says so rather than returning a history of length one.
+     * One listing as it stands, or null: the store keeps one row per listing,
+     * so the answer is its current record.
      */
     GetListing(listingId)
     {
@@ -650,8 +646,8 @@ export class CjsToolSkinrStore
             + "  ON skinr_designs (ship_type_id);"
             + "CREATE INDEX IF NOT EXISTS skinr_designs_creator "
             + "  ON skinr_designs (creator_id);"
-            // ONE ROW PER LISTING, kept up to date (cppctamber, 2026-08-31: "we
-            // do not need to keep historic data on skinr skins").
+            // ONE ROW PER LISTING, kept up to date: historic data on SKINR skins
+            // is not kept.
             //
             // It was a log - the same listing seen at two moments was two rows -
             // and a fortnight of two-hourly harvests made that 612,207 rows for
@@ -721,7 +717,7 @@ export class CjsToolSkinrStore
      * The store used to append a row per listing per harvest, and a fortnight
      * of two-hourly runs made 612,207 rows for 4,264 listings - 420MB, of which
      * 99.1% was a copy of a row already there. The listings are what matters
-     * and the history is not kept any more (cppctamber, 2026-08-31), so an
+     * and the history is not kept any more, so an
      * existing log is collapsed to its newest row per listing and dropped.
      *
      * ONCE, and only where the old table exists: it runs inside the same
