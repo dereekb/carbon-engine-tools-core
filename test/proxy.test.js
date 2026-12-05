@@ -16,6 +16,7 @@ import {
     CjsToolIndexTargetProfileRegistry,
     CjsToolHttpProxy,
     CjsToolIndex,
+    CjsToolSdeSource,
     CjsToolTargetRegistry,
     ESI_COMPATIBILITY_DATE,
 } from "../src/index.js";
@@ -649,6 +650,105 @@ test("answers a DNA resolve that selects nothing as 404 and an ambiguous one as 
 
     assert.equal(broken.status, 500);
     assert.equal((await broken.json()).error, "Internal tool error");
+});
+
+test("identifies a DNA by its first exact match, falling back to its base", async context =>
+{
+    // A real source over fixture tables, so the DNA index and the match rule
+    // are the ones the service runs.
+    const tables = {
+        types: {
+            587: { _key: 587, name: { en: "Rifter" }, graphicID: 42, published: true },
+        },
+        graphics: {
+            42: { _key: 42, sofHullName: "rifter", sofFactionName: "minmatar", sofRaceName: "minmatar" },
+        },
+        skins: {
+            9001: { _key: 9001, internalName: "Test Skin", types: [ 587 ], skinMaterialID: 7001 },
+        },
+        skinMaterials: {
+            7001: { materialSetID: 6001, graphicMaterialSetID: 5001 },
+        },
+        materialSets: {
+            6001: { name: "Test Material Set" },
+        },
+        graphicMaterialSets: {
+            5001: {
+                sofFactionName: "angel",
+                material1: "metallic",
+                material2: "paint",
+                material3: "none",
+                material4: "none",
+                sofPatternName: "stripes",
+                patternMaterial1: "red",
+                patternMaterial2: "black",
+            },
+        },
+    };
+    const source = new CjsToolSdeSource(
+        { async LoadTables() { return tables; } },
+        { target: "eve", game: "Eve", provider: "ccp", build: "3435006" },
+    );
+    const proxy = new CjsToolHttpProxy({ sde: { async OpenTarget() { return source; } } });
+    const server = proxy.CreateServer();
+
+    await new Promise((resolve, reject) =>
+    {
+        server.once("error", reject);
+        server.listen(0, "127.0.0.1", resolve);
+    });
+    context.after(() => new Promise(resolve => server.close(resolve)));
+
+    const root = `http://127.0.0.1:${server.address().port}/eve/latest/dna`;
+    const Identify = dna => fetch(`${root}/identify?dna=${encodeURIComponent(dna)}`);
+    const skinDna = "rifter:angel:minmatar:mesh?metallic;paint;none;none:pattern?stripes;red;black";
+
+    const skin = await Identify(skinDna);
+    const skinBody = await skin.json();
+
+    assert.equal(skin.status, 200);
+    assert.equal(skinBody.typeID, "587");
+    assert.equal(skinBody.typeName, "Rifter");
+    assert.equal(skinBody.skinID, "9001");
+    assert.equal(skinBody.skinName, "Test Skin");
+    assert.equal(skinBody.dna, skinDna);
+
+    // The clauses match in any order; the answer carries the record's own DNA.
+    const reordered = await Identify("rifter:angel:minmatar:pattern?stripes;red;black:mesh?metallic;paint;none;none");
+    const reorderedBody = await reordered.json();
+
+    assert.equal(reordered.status, 200);
+    assert.equal(reorderedBody.skinID, "9001");
+    assert.equal(reorderedBody.dna, skinDna);
+
+    // A skin's base carries the skin's faction, which is no hull's base, so a
+    // skinned DNA with a clause the index does not model is not known.
+    assert.equal((await Identify(`${skinDna}:layout?wide`)).status, 404);
+
+    // A clause the index does not model matches nothing whole; the base names
+    // the hull.
+    const hull = await Identify("rifter:minmatar:minmatar:layout?wide");
+    const hullBody = await hull.json();
+
+    assert.equal(hull.status, 200);
+    assert.equal(hullBody.typeID, "587");
+    assert.equal(hullBody.typeName, "Rifter");
+    assert.equal(hullBody.skinID, null);
+    assert.equal(hullBody.dna, "rifter:minmatar:minmatar");
+
+    const unknown = await Identify("punisher:amarr:amarr");
+    const unknownBody = await unknown.json();
+
+    assert.equal(unknown.status, 404);
+    assert.match(unknownBody.error, /punisher:amarr:amarr/);
+    assert.deepEqual(unknownBody.selection, { dna: "punisher:amarr:amarr" });
+
+    assert.equal((await fetch(`${root}/identify`)).status, 400);
+
+    // A hull resolved without a skin carries its type's name too.
+    const resolved = await fetch(`${root}/resolve?typeID=587`);
+
+    assert.equal((await resolved.json()).typeName, "Rifter");
 });
 
 test("serves resource resolution and validated fetch-to-cache requests", async context =>

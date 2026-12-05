@@ -443,13 +443,41 @@ and has no image-service category. Raw source spelling remains available from
 GET /eve/<sde-build>/dna/resolve?typeID=587&skinID=<skin-id>
 GET /eve/<sde-build>/dna/resolve?name=<type-name>
 GET /eve/<sde-build>/dna/search?q=<term>&limit=40
+GET /eve/<sde-build>/dna/identify?dna=<dna>
 ```
 
-Neither is a table lookup, which is why neither lives under `sde`.
+None is a table lookup, which is why none lives under `sde`.
 
-`dna/resolve` answers type + skin -> DNA. `dna/search` is the inverse, and takes
-a whole DNA, a partial one, or any single part of one — a hull, faction, race,
-pattern, material or insert:
+`dna/resolve` answers type + skin -> DNA, with the joined identity:
+
+```jsonc
+{
+  "target": "eve", "build": "<sde-build>",
+  "typeID": "587", "graphicID": "46", "skinID": null,
+  "skinMaterialID": null, "materialSetID": null, "graphicMaterialSetID": null,
+  "typeName": "Rifter", "dna": "mf4_t1:minmatarbase:minmatar"
+}
+```
+
+With a skin, the skin fields are filled and `skinName` and `materialSetName`
+join `typeName`. A selection that matches nothing answers 404 and an ambiguous
+one 409, each with `error` and the `selection` it was given.
+
+`dna/identify` answers one whole DNA with the type, and the skin when it has
+one, that it belongs to: the same record `dna/resolve` gives for that type and
+skin. The first exact match of the DNA wins; failing that, the first exact match
+of its base `hull:faction:race`. The index models only the `mesh?`, `pattern?`
+and `respathinsert?` clauses, so a DNA carrying any other clause matches only
+through its base. A skin's base carries the skin's faction, so such a skinned
+DNA usually answers 404, and a base that is a faction-only skin's DNA answers
+that skin. Where several records match exactly, the first in table order wins.
+The answer's `dna` is the matched record's DNA. The index holds published ships
+and structures only. When neither matches, the type is not known and the route
+answers 404 with `error` and `selection: { "dna": ... }`.
+
+`dna/search` is the inverse of `dna/resolve`, and takes a whole DNA, a partial
+one, or any single part of one — a hull, faction, race, pattern, material or
+insert:
 
 ```jsonc
 {

@@ -6,7 +6,7 @@ import { CjsToolTargetRegistry } from "../target/CjsToolTargetRegistry.js";
 import { CjsToolBuildObservations } from "../build/CjsToolBuildObservations.js";
 import { resolveDataRoot } from "../cache/resolveDataRoot.js";
 import { CjsToolSde } from "./CjsToolSde.js";
-import { BuildDnaIndex, ListDnaHulls, QueryDnaIndex } from "./CjsToolSdeDnaIndex.js";
+import { BuildDnaIndex, ListDnaHulls, QueryDnaIndex, SplitDna } from "./CjsToolSdeDnaIndex.js";
 import { CjsToolSdeArchive, CJS_SDE_PREPARED_TABLES } from "./CjsToolSdeArchive.js";
 import { CjsToolSdeDatabase } from "./CjsToolSdeDatabase.js";
 import * as utils from "../utils.js";
@@ -579,6 +579,29 @@ export class CjsToolSdeSource
         this.#dnaIndex ??= this.#GetIdentity().then(BuildDnaIndex);
 
         return QueryDnaIndex(await this.#dnaIndex, query, options);
+    }
+
+    /**
+     * Answers a DNA with the type, and the skin when it has one, that it
+     * belongs to.
+     *
+     * The first exact match wins. Failing that, the first exact match for the
+     * DNA's base `hull:faction:race`: a DNA carrying a clause the index does not
+     * model matches nothing whole, and its base still names the hull. The
+     * answer is the record `Resolve` gives for the matched type and skin.
+     *
+     * @param {String} dna - a SOF DNA
+     * @returns {Promise<?Object>} the resolved record, or null when neither the
+     *     DNA nor its base matches: the type is not known
+     */
+    async IdentifyDna(dna)
+    {
+        const match = (await this.QueryDna(dna)).matches.find(entry => entry.exact)
+            ?? (await this.QueryDna(SplitDna(dna).base)).matches.find(entry => entry.exact);
+
+        if (!match) return null;
+
+        return this.Resolve({ typeID: match.typeID, skinID: match.skinID });
     }
 
     /**

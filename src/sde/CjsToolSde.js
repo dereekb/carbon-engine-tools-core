@@ -284,6 +284,7 @@ export class CjsToolSde
                 skinMaterialID: null,
                 materialSetID: null,
                 graphicMaterialSetID: null,
+                typeName: NormalizeOptionalText(GetFirst(type, "name", "typeName")),
                 dna: baseDna
             });
         }

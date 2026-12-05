@@ -2210,9 +2210,10 @@ export class CjsToolHttpProxy
     }
 
     /**
-     * The DNA topic: a selection to the DNA it produces, and the inverse.
+     * The DNA topic: a selection to the DNA it produces, a DNA to the type and
+     * skin it belongs to, searches, and the hulls.
      *
-     * Neither of these is a table lookup, which is why they are not under
+     * None of these is a table lookup, which is why they are not under
      * `sde`. They read the same tables every other composed topic does, and a
      * consumer asking "what is this ship's DNA" should not have to know that
      * the answer happens to be derived from the SDE.
@@ -2229,7 +2230,7 @@ export class CjsToolHttpProxy
         const segments = String(route.path ?? "").split("/").filter(Boolean);
         const verb = segments.length === 1 ? segments[0].toLowerCase() : null;
 
-        if (verb !== "resolve" && verb !== "search" && verb !== "hulls")
+        if (verb !== "resolve" && verb !== "search" && verb !== "identify" && verb !== "hulls")
         {
             WriteJson(response, 404, { error: "DNA route not found" });
 
@@ -2276,6 +2277,36 @@ export class CjsToolHttpProxy
                     limit: url.searchParams.get("limit") ?? undefined,
                 }),
             }, headers);
+
+            return;
+        }
+
+        if (verb === "identify")
+        {
+            // A DNA to the type and skin it belongs to, answered with the
+            // record `resolve` gives for them. The DNA travels as a parameter
+            // for the reason `search` gives.
+            const dna = url.searchParams.get("dna") ?? "";
+
+            if (!dna.trim())
+            {
+                throw new TypeError("DNA identify requires dna");
+            }
+
+            const identified = await source.IdentifyDna(dna);
+
+            if (!identified)
+            {
+                WriteJson(response, 404, {
+                    ...identity,
+                    error: `DNA "${dna}" not found`,
+                    selection: { dna },
+                }, headers);
+
+                return;
+            }
+
+            WriteJson(response, 200, { ...identity, ...identified }, headers);
 
             return;
         }
