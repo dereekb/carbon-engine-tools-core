@@ -8,16 +8,17 @@ let runtimeDefaults;
 export async function PrepareSofDefaults()
 {
     runtimeDefaults ??= Promise.all([
-        import("@carbonenginejs/runtime/graph"),
+        import("@carbonenginejs/runtime/blue"),
         import("@carbonenginejs/runtime/trinity"),
         import("@carbonenginejs/runtime/audio/trinity"),
-    ]).then(([graph]) => graph.CjsGraph);
+    ]).then(([{ blue }]) => blue.classes);
     return runtimeDefaults;
 }
 
-/** Constructs without Initialize and writes all exposed values, including runtime class defaults. */
+/** Constructs without Initialize and writes its persisted values, runtime class defaults included. */
 export async function ExpandSofDefaults(values)
 {
-    const CjsGraph = await PrepareSofDefaults();
-    return CjsGraph.get(CjsGraph.from(null, values, { initialize: false }), { full: true, persistOnly: false, forceTypeTags: true });
+    const classes = await PrepareSofDefaults();
+    const Class = classes.GetClassRegistration(values._type).type;
+    return classes.graph.GetValues(classes.graph.ClassFrom(Class, values, { skipInitialize: true }));
 }

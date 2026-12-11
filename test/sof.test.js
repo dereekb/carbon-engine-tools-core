@@ -390,7 +390,7 @@ test("default expansion applies registered combined-runtime class defaults", asy
     {
         throw new Error("Default expansion must not initialize the ship");
     });
-    const sparse = { _type: "EveShip2", name: "authored", mesh: { _type: "Tr2Mesh", display: false } };
+    const sparse = { _type: "EveShip2", name: "authored", mesh: { _type: "Tr2Mesh", name: "hull" } };
     const expanded = await ExpandSofDefaults(sparse);
 
     assert.notEqual(expanded, sparse);
@@ -398,9 +398,9 @@ test("default expansion applies registered combined-runtime class defaults", asy
     assert.equal(expanded.display, true);
     assert.equal(expanded.name, "authored");
     assert.equal(expanded.mesh._type, "Tr2Mesh");
-    assert.equal(expanded.mesh.display, false);
+    assert.equal(expanded.mesh.name, "hull");
     assert.notEqual(expanded.mesh, sparse.mesh);
-    assert.deepEqual(sparse, { _type: "EveShip2", name: "authored", mesh: { _type: "Tr2Mesh", display: false } });
+    assert.deepEqual(sparse, { _type: "EveShip2", name: "authored", mesh: { _type: "Tr2Mesh", name: "hull" } });
 });
 
 const SOF_DATA_PATH_FOR_TEST = "res:/dx9/model/spaceobjectfactory/data.black";

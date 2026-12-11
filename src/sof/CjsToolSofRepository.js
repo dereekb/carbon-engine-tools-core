@@ -449,13 +449,12 @@ export class CjsToolSofCatalog
     }
 
     /**
-     * Builds the recommended SOF boundary: one plain model-values graph that is
-     * directly valid `CjsGraph.from` input.
+     * Builds the recommended SOF boundary: one plain model-values graph.
      *
      * No class registry is supplied or needed. The runtime SOF layer emits JSON, so this
      * route resolves no class names and imports no graph library; a consumer
-     * that wants objects builds them from the answer with
-     * `CjsGraph.from(values._type, values)` against its own classes.
+     * that wants objects builds them from the answer with the SOF's
+     * `BuildObjectFromValues(values)`, which needs every class the values name registered.
      */
     async BuildValuesAsync(dna, options = {})
     {
