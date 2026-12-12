@@ -7,8 +7,8 @@ import { CjsToolResFileSystemLocal } from "../indexing/CjsToolResFileSystemLocal
  * tools-core's character library build: the runtime's library builder (`CjsCharacterLibraryBuilder`) over one exact
  * build, as `CjsToolAudioBuilder` wraps the audio builder. tools-core only provides the files: it registers the build's
  * local file system (`CjsToolResFileSystemLocal`) on the one `blue.paths`, and the runtime builder reads through Blue's
- * resMan as anywhere else (resman-in-the-browser.md § *File systems are the providers*). What the library reads and
- * how it records it is the runtime's, so the two cannot drift (cppctamber, 2026-11-10).
+ * resMan as anywhere else: the file systems are the providers. What the library reads and how it records it is the
+ * runtime's, so the two cannot drift.
  */
 export class CjsToolCharacterBuilder extends CjsCharacterLibraryBuilder
 {
