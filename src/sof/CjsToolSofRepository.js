@@ -148,10 +148,11 @@ export class CjsToolSofRepository
             sof = await this.#createSof({
                 lazyData: {
                     source: logicalPath => this.#loadObject(source, logicalPath),
-                    // The index stands in for the monolithic catalog: a material it
-                    // lacks resolves to absent, as Carbon's GetMaterialData returns
-                    // nullptr for a name the catalog lacks (EveSOFDataMgr.cpp:273-281),
-                    // and the build carries on with the effect's own defaults.
+                    // The index stands in for the monolithic catalog: a SOF data object
+                    // it lacks resolves to absent, as Carbon's Get*Data returns nullptr
+                    // for a name the catalog lacks (EveSOFDataMgr.cpp:201-333). The build
+                    // carries on: a material falls back to the effect's own defaults,
+                    // and a layout placement whose hull is absent is skipped.
                     exists: logicalPath => indexed.has(String(logicalPath).toLowerCase()),
                 },
                 resFileIndex,
