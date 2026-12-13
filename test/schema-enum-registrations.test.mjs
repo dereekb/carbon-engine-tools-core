@@ -43,6 +43,17 @@ test("registration refresh preserves legacy exports, aliases and distinct metada
         "ordinary emission must still exclude class-owned enums");
 });
 
+test("each registration cites its enum's header, and output written before the citations is still accepted", () =>
+{
+    const result = refreshEnumRegistrations(source, records, registrations);
+    assert.match(result, /\n\/\/ Source: core\/Owner\.h\nblueEnums\.Create\("trinity.Owner.Mode", Mode,/);
+    assert.doesNotMatch(result, /Source: core\/Other\.h/, "an unregistered export has no registration to cite");
+
+    const uncited = result.replace("// Source: core/Owner.h\n", "");
+    assert.equal(refreshEnumRegistrations(uncited, records, registrations), result);
+    assert.throws(() => refreshEnumRegistrations(result.replace("// Source: core/Owner.h\n", "// Source: core/Wrong.h\n"), records, registrations), mismatch);
+});
+
 test("registration refresh retains header citations and CRLF on repeated refresh", () =>
 {
     const original = source.replace("\n\n", "\n// Source: core/Owner.h:9 (Owner::Mode)\n\n").replaceAll("\n", "\r\n");

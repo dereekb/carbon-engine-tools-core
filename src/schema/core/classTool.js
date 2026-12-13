@@ -4828,15 +4828,21 @@ export function refreshEnumRegistrations(source, enums, registrations, options =
         lines.push("");
     }
     lines.push("// Reviewed Blue registrations; values and chooser references share the declarations above.");
+    // Each registration cites the header that declares its enum, the citation a reader attributes it by. The form
+    // without those citations, written before they were added, is still accepted as canonical input.
+    const uncited = [ ...lines ];
     for (const name of names)
     {
         const registration = registered.get(name);
-        if (registration)
-            lines.push(`blueEnums.Create(${JSON.stringify(registration.name)}, ${name}, ${JSON.stringify(registration.definition, null, 2)});`);
+        if (!registration) continue;
+        const create = `blueEnums.Create(${JSON.stringify(registration.name)}, ${name}, ${JSON.stringify(registration.definition, null, 2)});`;
+        lines.push(`// Source: ${byName.get(name).source}`, create);
+        uncited.push(create);
     }
     lines.push("");
+    uncited.push("");
     const canonical = lines.join("\n");
-    if (body.replace(/\n{2,}(?=export const )/g, "\n\n") !== legacy.join("\n") && body !== canonical)
+    if (body.replace(/\n{2,}(?=export const )/g, "\n\n") !== legacy.join("\n") && body !== canonical && body !== uncited.join("\n"))
         fail("enum registration source differs from complete legacy or canonical declarations");
     const result = header[0] + canonical;
     return source.includes("\r\n") ? result.replace(/\n/g, "\r\n") : result;
