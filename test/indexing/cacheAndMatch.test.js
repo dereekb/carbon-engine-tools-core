@@ -169,3 +169,19 @@ function createFetch(responses, requests = [])
         };
     };
 }
+
+test("FindByLocation finds the record that holds a content address, with its declaring index", async () =>
+{
+    const address = `ab/0123456789abcdef_${"1".repeat(32)}`;
+    const fetch = createFetch({
+        "https://indexes.test/eveonline_77.txt": textResponse(row("app:/resfileindex.txt", "aa/main")),
+        "https://app.test/aa/main": textResponse([
+            row("res:/data/plain.bin", "aa/plain"),
+            row("res:/data/addressed.bin", address),
+        ].join("\n")),
+    }, []);
+    const source = await createService(fetch).Open({ target: "test", build: "77" });
+
+    assert.deepEqual(source.indexes.FindByLocation(address), { logicalPath: "res:/data/addressed.bin", indexName: "main" });
+    assert.equal(source.indexes.FindByLocation(`ab/0123456789abcdef_${"2".repeat(32)}`), null);
+});

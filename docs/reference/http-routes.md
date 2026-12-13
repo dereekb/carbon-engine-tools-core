@@ -104,9 +104,12 @@ downloads, not for the code that serves what is already stored.
 A shard that does not match the address it contains is a 404, or one payload
 would be reachable at 256 URLs and each would cache separately.
 
-**A miss is a 404, never a download.** An address says *what* is wanted, not
-where it came from; with no index and no build there is no provider to ask.
-Acquisition belongs to the path routes, which have that context.
+**A miss is downloaded when an open index knows the address.** Each composed
+index the service has already opened (a build some request has loaded) is asked
+in turn; the first that holds the address fetches it through the same path read
+as `/<target>/<build>/resources/`, which validates and stores it, and it is
+served from the store. No index is opened for a miss, and an address no open
+index knows is a 404.
 
 ### Redirecting to the address
 

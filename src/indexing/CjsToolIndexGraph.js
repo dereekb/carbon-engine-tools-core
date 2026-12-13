@@ -94,6 +94,34 @@ export class CjsToolIndexGraph
     }
 
     /**
+     * Finds the record whose payload address is `location`: the app index first, then each resource index.
+     *
+     * An address names a payload's contents, so the first record that holds it is enough to fetch it; a resource
+     * record also names the index that declares it, so a fetch by path reads that index's record, not a later
+     * index's record of the same path.
+     *
+     * @param {String} location A content address, `<shard>/<path-fnv1>_<content-md5>[.<backend>]`, lower case.
+     * @returns {{logicalPath: String, indexName: (String|undefined)}|null} Its logical path and declaring index.
+     */
+    FindByLocation(location)
+    {
+        for (const resource of this.app.index.entries)
+        {
+            if (String(resource.location).toLowerCase() === location) return { logicalPath: resource.logicalPath };
+        }
+
+        for (const [ indexName, group ] of Object.entries(this.indexes))
+        {
+            for (const resource of group.entries)
+            {
+                if (String(resource.location).toLowerCase() === location) return { logicalPath: resource.logicalPath, indexName };
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Matches logical paths across the composed view: a later index clobbers
      * earlier records of the same logical path, so each path yields one record.
      */

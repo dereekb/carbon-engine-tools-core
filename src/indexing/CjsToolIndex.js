@@ -331,11 +331,10 @@ export class CjsToolIndex
      * requiring the caller to know would put build knowledge back into a lookup
      * whose whole point is not needing any.
      *
-     * Returns null rather than fetching when nothing holds it. An address says
-     * WHAT is wanted, not where it came from: with no index and no build there
-     * is no provider to ask, and nothing to verify a downloaded answer against
-     * beyond the hash. Acquisition belongs to the path routes, which have that
-     * context; this one serves what acquisition has already stored.
+     * Returns null rather than fetching when nothing holds it: this reads the
+     * stores only. The addressed route acquires a miss itself, when a target's
+     * composed index the service has open knows the address, through that
+     * index's path read.
      */
     async ReadPayloadByAddress(address)
     {

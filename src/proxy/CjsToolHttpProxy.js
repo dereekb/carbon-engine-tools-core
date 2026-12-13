@@ -1450,7 +1450,8 @@ export class CjsToolHttpProxy
      * a year is not a guess - the bytes at this URL cannot become different
      * bytes without the URL becoming a different URL.
      *
-     * A miss is a 404 and not a download. See `ReadPayloadByAddress`.
+     * A miss on an address an open composed index knows is downloaded, stored
+     * and served (`#AcquireAddressedPayload`); otherwise it is a 404.
      */
     async #HandleAddressedPayloadRoute(request, route, response)
     {
@@ -1484,26 +1485,32 @@ export class CjsToolHttpProxy
         const base = suffixed ? asked.slice(0, -3) : asked;
 
         const canCompress = typeof this.indexes.ReadCompressedPayloadByAddress === "function";
-
-        let payload = suffixed && canCompress
-            ? await this.indexes.ReadCompressedPayloadByAddress(base)
-            : null;
-        let encode = Boolean(payload?.encoded);
-
-        if (!payload)
+        const read = async () =>
         {
-            payload = await this.indexes.ReadPayloadByAddress(asked);
-            encode = false;
-        }
+            const compressed = suffixed && canCompress
+                ? await this.indexes.ReadCompressedPayloadByAddress(base)
+                : null;
+
+            return compressed ?? await this.indexes.ReadPayloadByAddress(asked);
+        };
+
+        // A miss is acquired when an index this service has opened knows the
+        // address: fetched through the same path read as the resource routes
+        // use, which stores it, then read from the store. Otherwise a 404.
+        let payload = await read();
+
+        if (!payload && await this.#AcquireAddressedPayload(base)) payload = await read();
 
         if (!payload)
         {
             WriteJson(response, 404, {
-                error: `No stored payload for ${route.store}/${route.address}`,
+                error: `No payload for ${route.store}/${route.address}`,
             });
 
             return;
         }
+
+        const encode = Boolean(payload.encoded);
 
         // Already compressed by the store, which migrates a raw payload the
         // first time one is asked for. Nothing is compressed at request time.
@@ -1539,6 +1546,34 @@ export class CjsToolHttpProxy
         }
 
         WriteResourceBytes(request, response, body, headers);
+    }
+
+    /**
+     * Downloads the payload at a content address when a composed index this
+     * service has already opened knows it, through the resource routes' own path
+     * read, which validates and stores it. A caller asking for an address has
+     * loaded its build's index through this service, so that index is open; no
+     * other index is opened, so a miss never downloads an index. The first open
+     * index that holds the address is used.
+     *
+     * @param {String} address The content address, without a `.gz` suffix.
+     * @returns {Promise<Boolean>} Whether an open index knew the address and it was fetched.
+     */
+    async #AcquireAddressedPayload(address)
+    {
+        for (const loading of this.#targetSources.values())
+        {
+            const source = await loading;
+            const found = source.indexes.FindByLocation(address);
+
+            if (!found) continue;
+
+            await source.Fetch(found.logicalPath, { indexName: found.indexName });
+
+            return true;
+        }
+
+        return false;
     }
 
     /** Serves the requested resource-index catalog as JSON. */

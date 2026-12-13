@@ -39,6 +39,8 @@ async function Start(context, options = {})
         game: "Eve",
         provider: "ccp",
         build,
+        // A real source exposes its composed index; this one knows no address.
+        indexes: { FindByLocation: () => null },
         Match()
         {
             return [ { logicalPath: `res:/${resourcePath}` } ];

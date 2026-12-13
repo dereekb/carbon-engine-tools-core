@@ -1351,12 +1351,6 @@ test("redirects a build-shaped resource to its immutable content address", async
     // reachable at 256 urls, each caching separately.
     assert.equal((await fetch(`${origin}/resfiles/zz/${address.slice(3)}`)).status, 404);
 
-    // Nothing is fetched for an address nobody stored: an address says what is
-    // wanted, not where it came from.
-    const absent = address.replace(/_[a-f0-9]{32}$/u, `_${"0".repeat(32)}`);
-
-    assert.equal((await fetch(`${origin}/resfiles/${absent}`)).status, 404);
-
     // Without the redirect enabled the bytes are served as before, and the
     // address is still advertised so a caller can adopt it.
     const direct = new CjsToolHttpProxy({ indexes }).CreateServer();
@@ -1929,4 +1923,87 @@ test("describes a target and its clients, always as an array", async context =>
     const missing = await fetch(`${root}/nobody/metadata`);
 
     assert.equal(missing.status, 404);
+});
+
+test("a /resfiles/ miss an open index knows is downloaded and served; otherwise it is a 404", async context =>
+{
+    const bytes = Buffer.from("cold-payload");
+    const known = resFileAddress("res:/cold/known.dds", createHash("md5").update(bytes).digest("hex"));
+    const unknown = resFileAddress("res:/cold/unknown.dds", createHash("md5").update(Buffer.from("other")).digest("hex"));
+    const stored = new Map();
+    const fetched = [];
+    const source = {
+        target: "eve",
+        Match()
+        {
+            return [];
+        },
+        indexes: {
+            FindByLocation(location)
+            {
+                return location === known ? { logicalPath: "res:/cold/known.dds", indexName: "main" } : null;
+            },
+        },
+        async Fetch(logicalPath, options)
+        {
+            fetched.push({ logicalPath, options });
+            if (logicalPath === "res:/cold/known.dds") stored.set(known, bytes);
+
+            return { bytes, resolution: { target: "eve", game: "Eve", provider: "ccp", build: "88", logicalPath, record: { location: known } } };
+        },
+    };
+    const indexes = {
+        async Open()
+        {
+            return source;
+        },
+        ListTargets()
+        {
+            return [ { id: "eve" } ];
+        },
+        async ResolveTargetBuild()
+        {
+            return { target: "eve", build: "88" };
+        },
+        async OpenTarget()
+        {
+            return source;
+        },
+        async ReadPayloadByAddress(address)
+        {
+            return stored.has(address) ? { bytes: stored.get(address), store: "cache" } : null;
+        },
+    };
+    const server = new CjsToolHttpProxy({ indexes }).CreateServer();
+
+    await new Promise((resolve, reject) =>
+    {
+        server.once("error", reject);
+        server.listen(0, "127.0.0.1", resolve);
+    });
+    context.after(() => new Promise(resolve => server.close(resolve)));
+
+    const origin = `http://127.0.0.1:${server.address().port}`;
+
+    // No index is open yet, so nothing knows the address and none is opened for it.
+    assert.equal((await fetch(`${origin}/resfiles/${known}`)).status, 404);
+    assert.equal(fetched.length, 0);
+
+    // A path request opens the build's index, as a browser's first request does.
+    assert.equal((await fetch(`${origin}/eve/88/res/cold/other.dds`)).status, 200);
+    fetched.length = 0;
+
+    const cold = await fetch(`${origin}/resfiles/${known}`);
+
+    assert.equal(cold.status, 200);
+    assert.equal(await cold.text(), "cold-payload");
+    assert.equal(cold.headers.get("cache-control"), "public, max-age=31536000, immutable");
+    assert.deepEqual(fetched, [ { logicalPath: "res:/cold/known.dds", options: { indexName: "main" } } ]);
+
+    // Now stored, so a second request is served without another download.
+    assert.equal((await fetch(`${origin}/resfiles/${known}`)).status, 200);
+    assert.equal(fetched.length, 1);
+
+    assert.equal((await fetch(`${origin}/resfiles/${unknown}`)).status, 404);
+    assert.equal(fetched.length, 1, "an address no open index knows downloads nothing");
 });
