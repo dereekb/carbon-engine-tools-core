@@ -710,6 +710,58 @@ test("keeps concurrent remote overlays with the same locator isolated", async co
     ]);
 });
 
+test("refuses remote overlay entries without a payload size", async context =>
+{
+    const directory = await fs.mkdtemp(path.join(os.tmpdir(), "tools-core-overlays-"));
+    const store = new CjsToolIndexOverlayStore(path.join(directory, "data.local"));
+
+    context.after(async () => fs.rm(directory, { recursive: true, force: true }));
+
+    await assert.rejects(store.ImportRemote({
+        target: "eve", game: "Eve", provider: "test", name: "remote-unsized", mode: "fallback", builds: [ "*" ],
+        baseUrl: "http://legacy.test/resources",
+        entries: [ { logicalPath: "res:/remote.bin", location: "aa/remote", checksum: createHash("md5").update("x").digest("hex") } ],
+    }), /require payload sizes/);
+});
+
+test("every row of the composed index carries a size, overlay rows included", async context =>
+{
+    const directory = await fs.mkdtemp(path.join(os.tmpdir(), "tools-core-overlays-"));
+    const sourceDirectory = path.join(directory, "source");
+    const store = new CjsToolIndexOverlayStore(path.join(directory, "data.local"));
+    const payload = Buffer.from("remote-legacy");
+
+    context.after(async () => fs.rm(directory, { recursive: true, force: true }));
+    await writePayload(sourceDirectory, "aa/override", "override");
+    await store.Import({
+        target: "eve", game: "Eve", provider: "test", name: "generated", mode: "override", builds: [ "77" ],
+        sourceDirectory, entries: [ { logicalPath: "res:/same.bin", location: "aa/override" } ],
+    });
+    await store.ImportRemote({
+        target: "eve", game: "Eve", provider: "test", name: "remote-legacy", mode: "fallback", builds: [ "*" ],
+        baseUrl: "http://legacy.test/resources",
+        entries: [ {
+            logicalPath: "res:/remote.bin", location: "aa/remote", checksum: createHash("md5").update(payload).digest("hex"),
+            uncompressedSize: payload.byteLength,
+        } ],
+    });
+    const tool = new CjsToolIndex({
+        profiles: new CjsToolIndexTargetProfileRegistry([ Profile ]),
+        targets: Targets,
+        overlays: store,
+        cache: null,
+        fetch: createFetch({
+            "https://indexes.test/eveonline_77.txt": row("app:/resfileindex.txt", "aa/main"),
+            "https://app.test/aa/main": "res:/official.bin,official/file,22222222222222222222222222222222,13,7",
+        }),
+    });
+    const composed = await (await tool.OpenTarget("eve", "77")).Fetch("app:/resfileindex.txt");
+    const rows = Buffer.from(composed.bytes).toString().trimEnd().split("\n");
+
+    assert.deepEqual(rows.map(line => line.split(",")[0]), [ "res:/official.bin", "res:/remote.bin", "res:/same.bin" ]);
+    for (const line of rows) assert.match(line.split(",")[3], /^\d+$/, line);
+});
+
 test("stores overlay payloads by content address and shares them between targets", async context =>
 {
     const directory = await fs.mkdtemp(path.join(os.tmpdir(), "tools-core-overlays-"));

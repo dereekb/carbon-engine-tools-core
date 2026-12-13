@@ -994,6 +994,13 @@ export class CjsToolIndexOverlayStore
             throw new Error("Remote overlay entries require payload checksums");
         }
 
+        // The composed index writes each row's size, and a client's RemoteFileCache rejects a download whose size
+        // differs from it, an absent size reading as 0 (blue/src/RemoteFileCache.cpp:206-209, :372).
+        if (entries.some((entry) => entry.uncompressedSize === null))
+        {
+            throw new Error("Remote overlay entries require payload sizes");
+        }
+
         for (const entry of entries)
         {
             validateContentAddress(entry);
