@@ -332,6 +332,55 @@ test("resolves EVE SDE latest and refuses it to targets with no SDE of their own
     }
 });
 
+test("records the SDE builds upstream names, never a caller's exact build", async context =>
+{
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), "cjs-sde-observations-"));
+    const previous = process.env.CJS_TOOL_DATA;
+
+    process.env.CJS_TOOL_DATA = directory;
+    context.after(() =>
+    {
+        if (previous === undefined) delete process.env.CJS_TOOL_DATA;
+        else process.env.CJS_TOOL_DATA = previous;
+        fs.rmSync(directory, { force: true, recursive: true });
+    });
+
+    const repository = new CjsToolSdeRepository({
+        cache: new CjsToolCache(directory),
+        archive: {
+            async ResolveLatest()
+            {
+                return { build: 3435006, releaseDate: "2026-07-15T11:05:50Z", source: "synthetic://latest" };
+            },
+        },
+    });
+    const log = () =>
+    {
+        const file = path.join(directory, "observations.jsonl");
+
+        return fs.existsSync(file) ? fs.readFileSync(file, "utf8").trim().split("\n").filter(Boolean).map(line => JSON.parse(line)) : [];
+    };
+
+    try
+    {
+        // Two callers pinned to different builds, asking in turn: each used to
+        // append a "transition", so the log grew with every request.
+        for (const build of [ "3420000", "3435006", "3420000", "3435006" ]) await repository.ResolveTargetBuild("eve", build);
+
+        assert.deepEqual(log(), [], "an exact build is the caller's, not an observation");
+
+        await repository.ResolveTargetBuild("eve", "latest");
+        await repository.ResolveTargetBuild("eve", "3420000");
+        await repository.ResolveTargetBuild("eve", "latest");
+
+        assert.deepEqual(log().map(record => [ record.facet, record.build, record.source ]), [ [ "sde", "3435006", "synthetic://latest" ] ]);
+    }
+    finally
+    {
+        await repository.Close();
+    }
+});
+
 test("SDE preparation CLI documents its exact-build cache artifact", () =>
 {
     const result = spawnSync(process.execPath, [ "bin/cjs-sde-prepare.js", "--help" ], {
