@@ -64,7 +64,8 @@ test("DNA route retains available layout parts while the missing hull remains a 
         assert.ok(JSON.stringify(values).includes("res:/after.gr2"));
         assert.ok(!JSON.stringify(values).includes("res:/missing.gr2"));
     }
-    assert.ok(failures.has(base + "/hulls/missing.black"));
+    // The index does not list the missing hull, so the SOF answers it absent without reading it.
+    assert.ok(!failures.has(base + "/hulls/missing.black"));
     assert.equal((await fetch(url + "/hulls/missing")).status, 404);
     assert.equal((await fetch(url + "/dna/missing:faction:race")).status, 404);
     assert.equal((await fetch(url + "/dna/root:missing:race")).status, 404);
