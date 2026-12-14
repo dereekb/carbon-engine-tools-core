@@ -56,6 +56,41 @@ import path from "node:path";
 export const OBSERVATIONS_FILE = "observations.jsonl";
 
 /**
+ * The parsed log per file, with the size and modification time it was parsed
+ * at.
+ *
+ * The SDE repository reads the log on every route it resolves (to record what
+ * it saw), so a parse per read put the whole log on every lookup's path: with
+ * 9,586 lines (1.4 MB) a `sde/typeDogma/<id>` spent 5.6 of its 7.7 ms here,
+ * and a hub staging a battle asks for thousands. An append always changes the
+ * size, so an unchanged size and time is an unchanged log; anything else
+ * (another process appending, a rewrite) reads it again.
+ */
+const PARSED = new Map();
+
+/** Parses the log's text: one frozen record per line, malformed lines skipped. */
+function ParseRecords(text)
+{
+    const records = [];
+
+    for (const line of text.split("\n"))
+    {
+        if (!line.trim()) continue;
+
+        try
+        {
+            records.push(Object.freeze(JSON.parse(line)));
+        }
+        catch
+        {
+            // A truncated final line from an interrupted append.
+        }
+    }
+
+    return records;
+}
+
+/**
  * Persists an append-only log of exact builds observed from each target and
  * facet.
  */
@@ -86,40 +121,48 @@ export class CjsToolBuildObservations
      * append-only and a partial last line is what a crash mid-append leaves;
      * refusing to read the other ten thousand records because of it would lose
      * exactly the history this exists to keep.
+     *
+     * The parse is kept per file and reused while the file's size and
+     * modification time are unchanged (`PARSED`); each view gets its own copy
+     * of the records, so one view's `Record` never shows in another.
      */
     static async read(dataDirectory)
     {
         const file = path.join(dataDirectory, OBSERVATIONS_FILE);
+        let stat;
         let text;
 
         try
         {
+            stat = await fs.stat(file);
+            const parsed = PARSED.get(file);
+
+            if (parsed && parsed.size === stat.size && parsed.mtimeMs === stat.mtimeMs)
+            {
+                return new CjsToolBuildObservations(dataDirectory, parsed.records.slice());
+            }
+
             text = await fs.readFile(file, "utf8");
         }
         catch (error)
         {
-            if (error?.code === "ENOENT") return new CjsToolBuildObservations(dataDirectory);
+            if (error?.code === "ENOENT")
+            {
+                PARSED.delete(file);
+
+                return new CjsToolBuildObservations(dataDirectory);
+            }
 
             throw error;
         }
 
-        const records = [];
+        const records = ParseRecords(text);
 
-        for (const line of text.split("\n"))
-        {
-            if (!line.trim()) continue;
+        // Kept only when the text read is the size stat saw: an append landing
+        // between the two is read again next time rather than trusted.
+        if (Buffer.byteLength(text, "utf8") === stat.size) PARSED.set(file, { size: stat.size, mtimeMs: stat.mtimeMs, records });
 
-            try
-            {
-                records.push(Object.freeze(JSON.parse(line)));
-            }
-            catch
-            {
-                // A truncated final line from an interrupted append.
-            }
-        }
-
-        return new CjsToolBuildObservations(dataDirectory, records);
+        return new CjsToolBuildObservations(dataDirectory, records.slice());
     }
 
     /** Every record, oldest first. */
