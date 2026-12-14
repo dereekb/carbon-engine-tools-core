@@ -347,10 +347,10 @@ GET /eve/<build>/sof/dna/<dna>/visibilityGroups
 ```
 
 Collections are sorted unique canonical lowercase names. Detail lookups are
-case-insensitive and return the runtime SOF layer's detached catalog record
-directly in JSON-compatible form. The combined runtime SOF layer owns the
-conversion of nested Maps, Sets, typed arrays, and model values; tools-core does
-not define a second catalog shape. The pattern/hull route returns only that one
+case-insensitive and return the record's values from the runtime SOF library's
+`Fetch<Kind>`: a detached copy with `_type` on every object and JavaScript member
+keys. tools-core does not define a second catalog shape. They are answered in the
+default lazy mode only; with `--sof-full` they fail. The pattern/hull route returns only that one
 runtime SOF pattern application. The hull/patterns route returns the sorted
 canonical names of patterns with a runtime SOF application for that hull. In
 lazy mode that one relation requires reading the indexed pattern records; use

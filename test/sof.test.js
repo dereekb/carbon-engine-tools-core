@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { blue } from "@carbonenginejs/runtime/blue";
-import { EveSOF, EveSOFDataParameter } from "@carbonenginejs/runtime/sof";
+import { EveSOF, EveSOFDataHull, EveSOFDataParameter } from "@carbonenginejs/runtime/sof";
 import { CjsToolBlueHost } from "../src/indexing/CjsToolBlueHost.js";
 import { CjsToolSofCatalog, CjsToolSofRepository, ExpandSofDefaults } from "../src/sof/index.js";
 
@@ -218,12 +218,18 @@ test("defaults to generic-first SOF loading and fetches indexed records on deman
                     generic: { materialPrefixes: [], variants: [] },
                 },
             }));
+            // Reads each record once and answers it after, as the runtime's library does.
+            const held = new Map();
             const library = {
                 async FetchHull(name)
                 {
-                    const value = await lazySource(`${basePath}/hulls/${name}.black`);
-                    sof.dataMgr.UpdateHull(name, value);
-                    return value;
+                    if (!held.has(name))
+                    {
+                        const value = await lazySource(`${basePath}/hulls/${name}.black`);
+                        sof.dataMgr.UpdateHull(name, value);
+                        held.set(name, value);
+                    }
+                    return held.get(name);
                 },
             };
 
@@ -255,12 +261,12 @@ test("default lazy loading runs through the installed combined runtime", async (
     const hullPath = `${basePath}/hulls/ab1_t1.black`;
     const records = new Map([
         [genericPath, { materialPrefixes: [], variants: [] }],
-        [hullPath, {
+        // A real record, as resMan loads one: the library answers its values.
+        [hullPath, Object.assign(new EveSOFDataHull(), {
             name: "ab1_t1",
             buildClass: 0,
             geometryResFilePath: "res:/ab1_t1.gr2",
-            opaqueAreas: [],
-        }],
+        })],
     ]);
     const fetched = [];
     const source = {
@@ -290,7 +296,10 @@ test("default lazy loading runs through the installed combined runtime", async (
 
     assert.deepEqual(fetched, [genericPath]);
     assert.deepEqual(catalog.ListHulls(), [ "ab1_t1" ]);
-    assert.equal((await catalog.GetHullAsync("AB1_T1")).name, "ab1_t1");
+    const hull = await catalog.GetHullAsync("AB1_T1");
+    assert.equal(hull._type, "EveSOFDataHull");
+    assert.equal(hull.name, "ab1_t1");
+    assert.equal(hull.geometryResFilePath, "res:/ab1_t1.gr2");
     assert.deepEqual(fetched, [genericPath, hullPath]);
 });
 

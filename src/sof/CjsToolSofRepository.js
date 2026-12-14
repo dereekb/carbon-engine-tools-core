@@ -7,12 +7,12 @@ const SOF_BASE_PATH = "res:/dx9/model/spaceobjectfactory";
 const SOF_DATA_PATH = "res:/dx9/model/spaceobjectfactory/data.black";
 const SOF_LOAD_MODES = new Set([ "lazy", "full" ]);
 const CATALOGS = Object.freeze({
-    hull: Object.freeze({ directory: "hulls", fetch: "FetchHull", get: "GetHullDataJson", list: "ListHullDataNames" }),
-    faction: Object.freeze({ directory: "factions", fetch: "FetchFaction", get: "GetFactionDataJson", list: "ListFactionDataNames" }),
-    race: Object.freeze({ directory: "races", fetch: "FetchRace", get: "GetRaceDataJson", list: "ListRaceDataNames" }),
-    material: Object.freeze({ directory: "materials", fetch: "FetchMaterial", get: "GetMaterialDataJson", list: "ListMaterialDataNames" }),
-    layout: Object.freeze({ directory: "layouts", fetch: "FetchLayout", get: "GetLayoutDataJson", list: "ListLayoutDataNames" }),
-    pattern: Object.freeze({ directory: "patterns", fetch: "FetchPattern", get: null, list: "ListPatternDataNames" }),
+    hull: Object.freeze({ directory: "hulls", fetch: "FetchHull", has: "HasHullData", list: "ListHullDataNames" }),
+    faction: Object.freeze({ directory: "factions", fetch: "FetchFaction", has: "HasFactionData", list: "ListFactionDataNames" }),
+    race: Object.freeze({ directory: "races", fetch: "FetchRace", has: "HasRaceData", list: "ListRaceDataNames" }),
+    material: Object.freeze({ directory: "materials", fetch: "FetchMaterial", has: "HasMaterialData", list: "ListMaterialDataNames" }),
+    layout: Object.freeze({ directory: "layouts", fetch: "FetchLayout", has: "HasLayoutData", list: "ListLayoutDataNames" }),
+    pattern: Object.freeze({ directory: "patterns", fetch: "FetchPattern", has: "HasPatternData", list: "ListPatternDataNames" }),
 });
 
 /** Cached exact-build SOF catalogs opened from composed index sources. */
@@ -510,7 +510,7 @@ export class CjsToolSofCatalog
         const value = NormalizeCatalogName(name);
 
         if (kind === "pattern") return this.#EnsurePattern(value);
-        if (config.get && this.#sof.dataMgr[config.get](value) !== null) return true;
+        if (this.#sof.dataMgr[config.has](value)) return true;
         if (!this.#catalogNames[kind].set.has(value)) return false;
 
         await this.#library[config.fetch](value);
@@ -543,11 +543,15 @@ export class CjsToolSofCatalog
         return dataMgr.HasPatternData(name);
     }
 
-    /** Loads and projects one named catalog record. */
+    /**
+     * One named record's values: the SOF library's Fetch<Kind>, a detached copy with `_type` on every object and
+     * JavaScript member keys, or null. Full mode has no library, so it has no record values to answer.
+     */
     async #GetNamedAsync(kind, name)
     {
-        if (this.#library && !await this.#EnsureNamed(kind, name)) return null;
-        return this.#sof.dataMgr[CATALOGS[kind].get](name);
+        if (!this.#library) throw new Error(`SOF ${kind} records are answered only in lazy load mode`);
+        if (!await this.#EnsureNamed(kind, name)) return null;
+        return this.#library[CATALOGS[kind].fetch](NormalizeCatalogName(name));
     }
 
     /** Tests top-level DNA requests against the exact build's file catalog. */
