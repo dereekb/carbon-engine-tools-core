@@ -1,6 +1,7 @@
 import { CjsToolBoundedFetch } from "../internal/CjsToolBoundedFetch.js";
 
 import { ESI_COMPATIBILITY_DATE } from "../auth/CjsToolEsiCompatibilityDate.js";
+import { fetchWithUserAgent } from "../internal/CjsToolUserAgent.js";
 
 const ESI_ROOT = "https://esi.evetech.net";
 
@@ -36,7 +37,7 @@ export class CjsToolPublicEsi
     constructor({
         compatibilityDate = ESI_COMPATIBILITY_DATE,
         root = ESI_ROOT,
-        fetch: fetchImplementation = globalThis.fetch,
+        fetch: fetchImplementation = fetchWithUserAgent,
         requestTimeoutMs = 20000,
         maxResponseBytes = 4 * 1024 * 1024,
     } = {})

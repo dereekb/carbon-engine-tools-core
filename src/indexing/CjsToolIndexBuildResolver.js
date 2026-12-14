@@ -1,6 +1,7 @@
 import { CjsToolIndexTargetProfile, normalizeBuildReference } from "./CjsToolIndexTargetProfile.js";
 import { CjsToolBoundedFetch } from "../internal/CjsToolBoundedFetch.js";
 import * as utils from "../utils.js";
+import { fetchWithUserAgent } from "../internal/CjsToolUserAgent.js";
 
 /**
  * Resolves an exact build or target client to one exact remote build.
@@ -22,7 +23,7 @@ export class CjsToolIndexBuildResolver
      * Creates a resolver with an injectable Fetch-compatible function.
      */
     constructor({
-        fetch = globalThis.fetch,
+        fetch = fetchWithUserAgent,
         now = Date.now,
         requestTimeoutMs = 15000,
         maxMetadataBytes = 64 * 1024,

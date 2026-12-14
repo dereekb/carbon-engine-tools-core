@@ -3,6 +3,7 @@ import { CjsToolIndexCache } from "./CjsToolIndexCache.js";
 import { CjsToolIndexGraph } from "./CjsToolIndexGraph.js";
 import { CjsToolBoundedFetch } from "../internal/CjsToolBoundedFetch.js";
 import * as utils from "../utils.js";
+import { fetchWithUserAgent } from "../internal/CjsToolUserAgent.js";
 
 /** Internal capability used by the composed overlay source. */
 export const CJS_INDEX_EXTERNAL_RESOLUTION = Symbol("CjsToolIndexExternalResolution");
@@ -28,7 +29,7 @@ export class CjsToolIndexSource
      */
     constructor({
         indexes,
-        fetch = globalThis.fetch,
+        fetch = fetchWithUserAgent,
         cache = null,
         requestTimeoutMs = 30000,
         maxPayloadBytes = 256 * 1024 * 1024,

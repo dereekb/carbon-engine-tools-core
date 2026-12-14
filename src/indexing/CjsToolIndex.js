@@ -14,6 +14,7 @@ import { CjsToolBuildPolicy } from "../build/CjsToolBuildPolicy.js";
 import { CjsToolBuildObservations } from "../build/CjsToolBuildObservations.js";
 import { resolveDataRoot } from "../cache/resolveDataRoot.js";
 import * as utils from "../utils.js";
+import { fetchWithUserAgent } from "../internal/CjsToolUserAgent.js";
 
 /** Facade for complete indexes and cached remote app/res file retrieval. */
 export class CjsToolIndex
@@ -45,7 +46,7 @@ export class CjsToolIndex
     constructor({
         profiles = new CjsToolIndexTargetProfileRegistry(),
         targets = new CjsToolTargetRegistry(),
-        fetch = globalThis.fetch,
+        fetch = fetchWithUserAgent,
         cache = new CjsToolIndexCache(),
         overlays = null,
         supplied = null,

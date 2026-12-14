@@ -1,6 +1,7 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 
 import { CjsToolBoundedFetch } from "../internal/CjsToolBoundedFetch.js";
+import { fetchWithUserAgent } from "../internal/CjsToolUserAgent.js";
 
 const AUTHORIZE_URL = "https://login.eveonline.com/v2/oauth/authorize";
 const TOKEN_URL = "https://login.eveonline.com/v2/oauth/token";
@@ -44,7 +45,7 @@ export class CjsToolEveSso
         callback,
         scopes = [],
         pendingTtlMs = 10 * 60 * 1000,
-        fetch: fetchImplementation = globalThis.fetch,
+        fetch: fetchImplementation = fetchWithUserAgent,
         requestTimeoutMs = 10000,
         maxResponseBytes = 64 * 1024,
     } = {})

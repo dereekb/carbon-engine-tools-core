@@ -9,6 +9,7 @@ import { CjsToolIndexTargetProfileRegistry } from "./CjsToolIndexTargetProfileRe
 import { CjsToolIndexGraph } from "./CjsToolIndexGraph.js";
 import { CjsToolIndexSuppliedStore } from "./CjsToolIndexSuppliedStore.js";
 import * as utils from "../utils.js";
+import { fetchWithUserAgent } from "../internal/CjsToolUserAgent.js";
 
 /**
  * Reads the complete immutable app/res index graph for one target/build.
@@ -35,7 +36,7 @@ export class CjsToolIndexReader
      */
     constructor({
         profiles = new CjsToolIndexTargetProfileRegistry(),
-        fetch = globalThis.fetch,
+        fetch = fetchWithUserAgent,
         cache = null,
         supplied = null,
         requestTimeoutMs = 30000,

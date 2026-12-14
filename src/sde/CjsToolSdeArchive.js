@@ -8,6 +8,7 @@ import { CjsJsonlFormat } from "@carbonenginejs/runtime/resource/formats/jsonl";
 
 import { CjsToolSdeDatabase } from "./CjsToolSdeDatabase.js";
 import * as utils from "../utils.js";
+import { fetchWithUserAgent } from "../internal/CjsToolUserAgent.js";
 
 const DEFAULT_LATEST_URL =
     "https://developers.eveonline.com/static-data/tranquility/latest.jsonl";
@@ -53,7 +54,7 @@ export class CjsToolSdeArchive
     /** Creates an archive reader with injectable network access for offline tests. */
     constructor(options = {})
     {
-        this.#fetch = options.fetch ?? globalThis.fetch;
+        this.#fetch = options.fetch ?? fetchWithUserAgent;
         this.#latestUrl = String(options.latestUrl ?? DEFAULT_LATEST_URL);
         this.#archiveUrlTemplate = String(
             options.archiveUrlTemplate ?? DEFAULT_ARCHIVE_URL_TEMPLATE
