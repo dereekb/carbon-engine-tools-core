@@ -280,25 +280,14 @@ export class CjsToolFitting
     /** Effect ID to slot, resolved from the source's own effect names. */
     async #ReadSlotEffects()
     {
-        const table = this.#source.Table("dogmaEffects");
         const effects = new Map();
-        let offset = 0;
 
-        for (;;)
+        await EachRecord(this.#source.Table("dogmaEffects"), record =>
         {
-            const page = await table.List({ limit: 1000, offset });
+            const slot = SLOT_EFFECTS[Payload(record)?.name];
 
-            if (!page.length) break;
-
-            for (const record of page)
-            {
-                const slot = SLOT_EFFECTS[Payload(record)?.name];
-
-                if (slot) effects.set(Number(record.id), slot);
-            }
-
-            offset += page.length;
-        }
+            if (slot) effects.set(Number(record.id), slot);
+        });
 
         return effects;
     }
@@ -319,20 +308,9 @@ export class CjsToolFitting
     /** Group ID to category ID. */
     async #ReadCategories()
     {
-        const table = this.#source.Table("groups");
         const groups = new Map();
-        let offset = 0;
 
-        for (;;)
-        {
-            const page = await table.List({ limit: 1000, offset });
-
-            if (!page.length) break;
-
-            for (const record of page) groups.set(Number(record.id), Number(Payload(record)?.categoryID));
-
-            offset += page.length;
-        }
+        await EachRecord(this.#source.Table("groups"), record => groups.set(Number(record.id), Number(Payload(record)?.categoryID)));
 
         return groups;
     }
@@ -366,32 +344,24 @@ export class CjsToolFitting
      */
     async #ReadNameIndex(language)
     {
-        const table = this.#source.Table("types");
         const index = new Map();
-        let offset = 0;
 
-        for (;;)
+        await EachRecord(this.#source.Table("types"), record =>
         {
-            const page = await table.List({ limit: 1000, offset });
+            const row = Payload(record);
+            const name = row?.published === true ? row.name?.[language] : null;
 
-            if (!page.length) break;
+            if (!name) return;
 
-            for (const record of page)
-            {
-                const row = Payload(record);
+            // The lowest type ID wins, as the first in record order did when
+            // the walk went in that order, so a later duplicate cannot displace
+            // a name already resolved. The 12 published duplicates on the
+            // reference build are SKINs and crates, none of them fittable.
+            const id = Number(record.id);
+            const held = index.get(name);
 
-                if (row?.published !== true) continue;
-
-                const name = row.name?.[language];
-
-                // First writer wins, so a later duplicate cannot displace a
-                // name already resolved. The 12 published duplicates on the
-                // reference build are SKINs and crates, none of them fittable.
-                if (name && !index.has(name)) index.set(name, Number(record.id));
-            }
-
-            offset += page.length;
-        }
+            if (held === undefined || id < held) index.set(name, id);
+        });
 
         return index;
     }
@@ -407,6 +377,45 @@ export class CjsToolFitting
         return record ? Payload(record) : null;
     }
 
+}
+
+/**
+ * Visits every record of a table once, in no promised order, a page at a time
+ * so other requests are answered between pages.
+ *
+ * A table that offers `Walk` (the SQLite store) is walked by key, every page a
+ * seek; `List`'s numeric order costs a sort of the whole table per page (the
+ * first parse after a start waited 33 s for `types`, 0.7 s by key). Any other
+ * source is paged by offset.
+ */
+async function EachRecord(table, visit, limit = 1000)
+{
+    if (typeof table.Walk === "function")
+    {
+        let after = null;
+
+        for (;;)
+        {
+            const page = await table.Walk({ after, limit });
+
+            if (!page.length) return;
+
+            for (const record of page) visit(record);
+
+            after = page[page.length - 1].id;
+        }
+    }
+
+    for (let offset = 0; ;)
+    {
+        const page = await table.List({ limit, offset });
+
+        if (!page.length) return;
+
+        for (const record of page) visit(record);
+
+        offset += page.length;
+    }
 }
 
 /** A name in the language asked for, falling back to English then anything. */
