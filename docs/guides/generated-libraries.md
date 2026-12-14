@@ -124,5 +124,6 @@ and `CjsToolWeaponBuilder`.
 
 Fetched archives, SQLite/WAL files, indexes, generated reports, and game-derived
 cache output must remain ignored. Only deliberately selected compact libraries
-may be published. Supply a fixed `generatedAt` value when byte-for-byte audio
+may be published, and a published library is CCP content under CCP's Content
+Creation Terms. Supply a fixed `generatedAt` value when byte-for-byte audio
 reproducibility is required.

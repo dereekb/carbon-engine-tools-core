@@ -21,6 +21,9 @@ geometry/...     every referenced geometry resource, unchanged
 textures/...     every referenced texture, decoded to PNG by default
 ```
 
+A bundle's geometry and textures are CCP content: publishing one is subject to
+CCP's Content Creation Terms.
+
 Paths under `geometry/` and `textures/` mirror the original `res:/` layout, so
 the manifest's `resources` map is the only lookup a consumer needs.
 

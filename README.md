@@ -74,7 +74,11 @@ private work material must not be committed or published.
 
 ## License
 
-MIT. See [LICENSE](LICENSE) and [NOTICE](NOTICE). CarbonEngine, Fenris Creations
-(CCP Games), Twitch, and Kick names and API terms are used solely for
-interoperability and provenance. This project is not affiliated with or
-endorsed by those organizations.
+MIT. See [LICENSE](LICENSE), which also carries CarbonEngine's MIT notice, and
+[NOTICE](NOTICE). CarbonEngine, Fenris Creations (CCP Games) and NetEase names
+are used solely for interoperability and provenance. This project is not
+affiliated with or endorsed by those organizations.
+
+CCP's Developer License Agreement covers ESI, EVE SSO, the Static Data Export
+and other data this package reads. CCP's Content Creation Terms cover the art,
+models, textures and audio it fetches, and anything built from them.

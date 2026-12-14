@@ -21,7 +21,7 @@ Tools-core owns:
 - prepared exact-build SDE databases, target-keyed SDE build profiles, and
   Node-side generated library acquisition, orchestration, and publication;
 - schema scanning and class-emission tooling;
-- Node HTTP, WebSocket, webhook, credential, filesystem-watch, and command-line
+- Node HTTP, credential, filesystem-watch, and command-line
   orchestration;
 - composition of public runtime APIs into offline artifacts.
 
