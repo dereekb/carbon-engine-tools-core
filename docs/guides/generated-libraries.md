@@ -53,9 +53,9 @@ whose decompressed bytes equal the canonical JSON.
 `eve` acquires its SDE, and `prepare:sde` fetches it. **`serenity` and
 `infinity` have no published SDE**, so for those targets an SDE exists only
 because someone generated one, and everything on this page then works the same
-way against it. Generating one is not this package's job and belongs to the
-tooling that owns it; this package consumes the result and asks nothing about
-how it was produced.
+way against it. `cjs-sde-build` generates one from the client's CDN files
+([sde-builds.md](sde-builds.md)); this page asks nothing about how an SDE was
+produced.
 
 Whatever produced it, write it into the shared cache and every command below
 finds it:

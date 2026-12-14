@@ -79,6 +79,11 @@ GET /eve/<build>/resources[/<path>]
 GET /eve/<build>/resource[/<path>]
 ```
 
+Overlay files are ours, not CCP's: translated shaders and other prepared files, served
+under ordinary `res:/` paths ([cache and overlays](../concepts/cache-and-overlays.md)).
+A response that comes from an overlay carries `X-Carbon-Overlay`, naming the overlay,
+and `X-Carbon-Storage-Kind`.
+
 **A target is the address.** `provider`, `game` and `client` are things a target
 *has*: who controls the data, what groups it, and what produces a build number.
 

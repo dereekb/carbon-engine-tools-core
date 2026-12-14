@@ -135,7 +135,9 @@ Resolution order is:
 
 A target with overlays answers `app:/resfileindex.txt` with the composed index:
 one row per resolvable `res:/` path, in that order, so a client discovers
-overlay files through the same index it loads for official ones. It has no
+overlay files through the same index it loads for official ones. Overlay files
+are ours, not CCP's, though they share `res:/` paths; a response from one carries
+`X-Carbon-Overlay`. The composed index has no
 content address, so it is served with `cache-control: no-cache` and an etag of
 its own bytes. `?index=main` returns the official file unchanged.
 

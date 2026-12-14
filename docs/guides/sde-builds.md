@@ -3,7 +3,7 @@
 Status: Evolving
 Scope: `@carbonenginejs/tools-core/sde`
 Audience: Tool authors and maintainers
-Summary: Builds an exact-target SDE from client resources without coupling the builder to a publisher.
+Summary: Builds an exact-target SDE from the client's CDN files (`res:/staticdata/*`) without coupling the builder to a publisher.
 
 ## Identity
 
