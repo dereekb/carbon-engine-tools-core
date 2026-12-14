@@ -6,8 +6,13 @@ Copyright (c) 2026 CarbonEngineJS contributors.
 This package contains CarbonEngineJS original code for CCP-compatible index
 interoperability, prepared SDE joins, character-library generation, caching,
 tool orchestration, and optional HTTP access. Its runtime SOF integration uses
-the public CarbonEngineJS runtime boundary. It contains no copied CCP or
-CarbonEngine source code.
+the public CarbonEngineJS runtime boundary.
+
+It also ships material derived from CarbonEngine, which is MIT-licensed: Black
+schema extracted from CarbonEngine headers (definitions/black-schema-v1-*.json)
+and enum tables copied into src/schema/core/classTool.js. LICENSE carries
+CarbonEngine's MIT notice and each repository's copyright line. The package
+contains no other CarbonEngine source code.
 
 Fenris Creations (CCP Games) source material, tools, assets, and EVE-related
 data remain copyright their original holders. These names are used for
