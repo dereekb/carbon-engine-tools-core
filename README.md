@@ -79,6 +79,13 @@ MIT. See [LICENSE](LICENSE), which also carries CarbonEngine's MIT notice, and
 are used solely for interoperability and provenance. This project is not
 affiliated with or endorsed by those organizations.
 
-CCP's Developer License Agreement covers ESI, EVE SSO, the Static Data Export
-and other data this package reads. CCP's Content Creation Terms cover the art,
-models, textures and audio it fetches, and anything built from them.
+CCP's Developer License Agreement and
+[Third Party Policy](https://developers.eveonline.com) cover ESI, EVE SSO, the
+Static Data Export and other data this package reads. CCP's Content Creation
+Terms cover the art, models, textures and audio it fetches, and anything built
+from them. That content is CCP's intellectual property, used for a non-commercial
+purpose.
+
+> © 2014 CCP hf. All rights reserved. "EVE", "EVE Online", "CCP", and all related logos and images are trademarks or registered trademarks of CCP hf.
+
+> This material is used with limited permission of CCP Games. No official affiliation or endorsement by CCP Games is stated or implied.

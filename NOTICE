@@ -20,10 +20,20 @@ interoperability and provenance context. This project is not affiliated with
 or endorsed by Fenris Creations or CCP Games.
 
 Use of CCP's services and content is governed by CCP's own terms, not by this
-package's licence. CCP's Developer License Agreement covers ESI, EVE SSO, the
-Static Data Export and the other data this package reads. CCP's Content
-Creation Terms cover the art, models, textures and audio it fetches, and
-anything built from them, such as generated libraries and texture bundles.
+package's licence. CCP's Developer License Agreement and Third Party Policy
+(https://developers.eveonline.com) cover ESI, EVE SSO, the Static Data Export
+and the other data this package reads. CCP's Content Creation Terms cover the
+art, models, textures and audio it fetches, and anything built from them, such
+as generated libraries and texture bundles. That content is CCP's intellectual
+property, used for a non-commercial purpose.
+
+CCP's notice, as the Developer License Agreement (section 7.1) requires it:
+
+    © 2014 CCP hf. All rights reserved. "EVE", "EVE Online", "CCP", and all related logos and images are trademarks or registered trademarks of CCP hf.
+
+CCP's disclaimer, as the Content Creation Terms require it:
+
+    This material is used with limited permission of CCP Games. No official affiliation or endorsement by CCP Games is stated or implied.
 
 NetEase publishes the Serenity and Infinity clients whose public files the
 serenity and infinity targets read. NetEase names are used for
