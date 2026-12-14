@@ -7,7 +7,6 @@ test("maps short public targets to internal source identities", () =>
 {
     const targets = new CjsToolTargetRegistry();
     const eve = targets.Get("EVE");
-    const frontier = targets.Get("frontier");
     const serenity = targets.Get("serenity");
     const infinity = targets.Get("infinity");
 
@@ -19,11 +18,6 @@ test("maps short public targets to internal source identities", () =>
         libraries: [ "audio", "shader", "skin", "skinr", "weapons" ],
         topics: [ "app", "icons", "map", "res", "sde", "skin", "skinr", "types", "weapons" ],
     });
-    assert.equal(frontier.game, "Frontier");
-    assert.equal(frontier.provider, "ccp");
-    assert.equal(frontier.client, "stillness");
-    assert.deepEqual(frontier.libraries, [ "audio", "shader", "weapons" ]);
-    assert.deepEqual(frontier.topics, [ "app", "icons", "map", "res", "sde", "types", "weapons" ]);
     // Two Chinese targets share provider metadata but each names one client.
     // The single `netease` target they replace named none, so `latest` on it
     // resolved to whichever of two different games had the higher build.
@@ -46,7 +40,7 @@ test("maps short public targets to internal source identities", () =>
         assert.equal(targets.ResolveTopicSource(id, "sde"), target);
     }
     assert.throws(
-        () => targets.Resolve({ game: "Frontier", provider: "ccp" }),
+        () => targets.Resolve({ game: "Eve", provider: "ccp" }),
         /requires target/,
     );
 });
@@ -56,8 +50,6 @@ test("keeps unaudited library targets disabled", () =>
     const targets = new CjsToolTargetRegistry();
 
     assert.equal(targets.RequireLibrary("eve", "audio").id, "eve");
-    assert.equal(targets.RequireLibrary("frontier", "audio").id, "frontier");
-    assert.equal(targets.RequireLibrary("frontier", "shader").id, "frontier");
     assert.equal(targets.RequireLibrary("eve", "shader").id, "eve");
     assert.equal(targets.RequireLibrary("eve", "skin").id, "eve");
     assert.equal(targets.RequireLibrary("eve", "skinr").id, "eve");
@@ -68,34 +60,25 @@ test("keeps unaudited library targets disabled", () =>
     assert.equal(targets.RequireTopic("eve", "skinr").id, "eve");
     assert.equal(targets.RequireTopic("eve", "weapons").id, "eve");
     assert.throws(
-        () => targets.RequireLibrary("frontier", "skin"),
-        /does not support target frontier/,
-    );
-    // Frontier serves `sde`, `types` and, since its universe is built from its
-    // own static data (4b001b2), `map`.
-    assert.equal(targets.RequireTopic("frontier", "sde").id, "frontier");
-    assert.equal(targets.RequireTopic("frontier", "types").id, "frontier");
-    assert.equal(targets.RequireTopic("frontier", "map").id, "frontier");
-    assert.throws(
-        () => targets.RequireTopic("frontier", "skin"),
-        /not available for target frontier/,
+        () => targets.RequireLibrary("serenity", "audio"),
+        /does not support target serenity/,
     );
     assert.throws(
-        () => targets.Resolve({ target: "eve", game: "Frontier", provider: "ccp" }),
-        /does not use game Frontier/,
+        () => targets.Resolve({ target: "eve", provider: "netease" }),
+        /does not use provider netease/,
     );
 });
 
 test("creates exact internal options without losing the public target", () =>
 {
-    const target = new CjsToolTargetRegistry().Get("frontier");
+    const target = new CjsToolTargetRegistry().Get("serenity");
 
     assert.deepEqual(target.CreateIndexOptions({ build: 3438337 }), {
-        target: "frontier",
-        game: "Frontier",
-        provider: "ccp",
+        target: "serenity",
+        game: "Eve",
+        provider: "netease",
         build: "3438337",
-        client: "stillness",
+        client: "serenity",
     });
 });
 
@@ -108,21 +91,21 @@ test("CjsToolIndex validates target identity on its generic front door", async (
             throw new Error("Exact build resolution must not fetch");
         },
     });
-    const frontier = await indexes.ResolveBuild({
-        target: "frontier",
+    const serenity = await indexes.ResolveBuild({
+        target: "serenity",
         build: "3438337",
     });
 
-    assert.equal(frontier.target, "frontier");
-    assert.equal(frontier.game, "Frontier");
-    assert.equal(frontier.provider, "ccp");
-    assert.equal(frontier.client, "stillness");
+    assert.equal(serenity.target, "serenity");
+    assert.equal(serenity.game, "Eve");
+    assert.equal(serenity.provider, "netease");
+    assert.equal(serenity.client, "serenity");
     await assert.rejects(
         () => indexes.ResolveBuild({
-            target: "frontier",
-            game: "Eve",
+            target: "serenity",
+            provider: "ccp",
             build: "3438337",
         }),
-        /does not use game Eve/,
+        /does not use provider ccp/,
     );
 });

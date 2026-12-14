@@ -3,10 +3,10 @@ import test from "node:test";
 
 import { buildShaderTargetCatalog, CjsToolIndexEntry } from "../src/index.js";
 
-test("builds a deterministic Frontier high-tier shader source inventory", () =>
+test("builds a deterministic EVE high-tier shader source inventory", () =>
 {
     const catalog = buildShaderTargetCatalog({
-        shaderTarget: "frontier-webgl2",
+        shaderTarget: "eve-webgl2",
         build: 3438337,
         generatedAt: "2026-07-19T00:00:00Z",
         indexEntries: [
@@ -18,7 +18,7 @@ test("builds a deterministic Frontier high-tier shader source inventory", () =>
                 compressedSize: 61005,
             }),
             new CjsToolIndexEntry({
-                logicalPath: "res:/graphics/effect.dx11/managed/space/characters/standardpbr.sm_depth",
+                logicalPath: "res:/graphics/effect.dx11/managed/space/characters/standardpbr.sm_lo",
                 location: "91/depth",
             }),
             new CjsToolIndexEntry({
@@ -47,10 +47,10 @@ test("shader catalog fails when its index has no audited target sources", () =>
 {
     assert.throws(
         () => buildShaderTargetCatalog({
-            shaderTarget: "frontier-webgl2",
+            shaderTarget: "eve-webgl2",
             build: 3438337,
             indexEntries: [ new CjsToolIndexEntry({
-                logicalPath: "res:/graphics/effect.dx11/utility/textureviewer.sm_depth",
+                logicalPath: "res:/graphics/effect.dx11/utility/textureviewer.sm_lo",
                 location: "90/depth",
             }) ],
         }),

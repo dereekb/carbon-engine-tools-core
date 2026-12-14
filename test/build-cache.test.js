@@ -146,10 +146,10 @@ test("total backstop retires a complete current pair after idle expiry", async (
     owners.set("eve:1", {});
     owners.set("eve:2", {});
     now++;
-    memory.MarkCurrent("frontier", "resources", "9");
-    owners.set("frontier:9", {});
+    memory.MarkCurrent("serenity", "resources", "9");
+    owners.set("serenity:9", {});
     await memory.Sweep();
-    assert.deepEqual([...owners.keys()], ["frontier:9"]);
+    assert.deepEqual([...owners.keys()], ["serenity:9"]);
     await memory.Close();
 });
 

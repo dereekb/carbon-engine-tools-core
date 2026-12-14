@@ -37,15 +37,6 @@ export class CjsToolShaderTarget
             throw new TypeError("Shader target source and output profiles must differ");
         }
 
-        if (this.target === "frontier" && this.outputProfile === "effect.webgpu"
-            && (this.qualificationPolicy.level !== "native-hlslcc"
-                || this.qualificationPolicy.nativeComparison !== "required"))
-        {
-            throw new TypeError(
-                "Frontier WebGPU targets must require native HLSLcc comparison",
-            );
-        }
-
         Object.freeze(this);
     }
 

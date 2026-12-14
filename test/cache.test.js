@@ -32,11 +32,11 @@ test("uses the shared index, ResFiles, and deterministic custom paths", async ()
         )
     );
     assert.equal(
-        cache.GetIndexPath("frontier", 3438337, "resfileindex.txt"),
+        cache.GetIndexPath("serenity", 3438337, "resfileindex.txt"),
         path.join(
             directory,
             "targets",
-            "frontier",
+            "serenity",
             "builds",
             "3438337",
             "indexes",

@@ -4,7 +4,6 @@ import { CjsToolIndexReader } from "./CjsToolIndexReader.js";
 import { CjsToolIndexTargetProfileRegistry } from "./CjsToolIndexTargetProfileRegistry.js";
 import { CjsToolIndexOverlaySource } from "./CjsToolIndexOverlaySource.js";
 import { CjsToolIndexOverlayStore } from "./CjsToolIndexOverlayStore.js";
-import { CjsToolIndexSuppliedStore } from "./CjsToolIndexSuppliedStore.js";
 import { CjsToolIndexGeneratedStore } from "./CjsToolIndexGeneratedStore.js";
 import { CjsToolIndexSource } from "./CjsToolIndexSource.js";
 import { CjsToolIndexCache } from "./CjsToolIndexCache.js";
@@ -49,7 +48,6 @@ export class CjsToolIndex
         fetch = fetchWithUserAgent,
         cache = new CjsToolIndexCache(),
         overlays = null,
-        supplied = null,
         requestTimeoutMs = 30000,
         maxMetadataBytes = 64 * 1024,
         maxIndexBytes = 64 * 1024 * 1024,
@@ -83,13 +81,6 @@ export class CjsToolIndex
             );
         }
 
-        if (supplied !== null && !(supplied instanceof CjsToolIndexSuppliedStore))
-        {
-            throw new TypeError(
-                "CjsToolIndex supplied must be a CjsToolIndexSuppliedStore or null",
-            );
-        }
-
         CjsToolBoundedFetch.normalizeLimit(maxPayloadBytes, "maxPayloadBytes");
 
         this.#fetch = fetch;
@@ -106,7 +97,6 @@ export class CjsToolIndex
             profiles,
             fetch,
             cache,
-            supplied,
             requestTimeoutMs,
             maxMetadataBytes,
             maxIndexBytes,
@@ -164,7 +154,7 @@ export class CjsToolIndex
      * matched to the resources it was built from.
      *
      * **Always an array, whatever the count.** Most targets here have exactly
-     * one client — `serenity`, `infinity`, and `ccp` under Frontier — and a
+     * one client — `serenity` and `infinity` — and a
      * shape that collapses to a bare object for those forces every caller to
      * handle two shapes, which is how the single-client case ends up untested.
      *

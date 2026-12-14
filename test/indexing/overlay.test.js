@@ -814,7 +814,7 @@ test("stores overlay payloads by content address and shares them between targets
     // whole reason the store sits above `games/`: two 150 MB shader sets that
     // agree are one 150 MB shader set.
     await store.Import({
-        target: "frontier",
+        target: "serenity",
         game: "Eve",
         provider: "test",
         name: "webgl2",

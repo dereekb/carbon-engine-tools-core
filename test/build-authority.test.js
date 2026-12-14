@@ -184,12 +184,12 @@ test("a target with no build and no history fails the keep-set rather than contr
     // answer. It only becomes a deletion when a keep-set accepts it as zero
     // files and is then applied to a store those files share.
     const { authority } = await Open(() => { throw new Error("ENETUNREACH"); });
-    const answer = await authority.Resolve({ target: "frontier" });
+    const answer = await authority.Resolve({ target: "serenity" });
 
     assert.equal(answer.build, null, "resolution itself does not throw");
 
     await assert.rejects(
-        () => authority.KeepSet({ targets: [ "frontier" ], facets: [ "resources" ] }),
+        () => authority.KeepSet({ targets: [ "serenity" ], facets: [ "resources" ] }),
         /ever been observed/u
     );
 });
@@ -205,8 +205,7 @@ test("the keep-set refuses rather than shrinking when a target cannot be resolve
     // One good target and one unresolvable. The dangerous outcome is not the
     // error, it is answering with eve's builds alone: resource files are
     // content-addressed and shared, so pruning against that set deletes files
-    // the other target needs. Frontier answering 401 for part of its index is
-    // this case in the wild.
+    // the other target needs.
     await assert.rejects(
         () => authority.KeepSet({ targets: [ "eve", "" ], facets: [ "resources" ] }),
         /Refusing to report a keep-set/u

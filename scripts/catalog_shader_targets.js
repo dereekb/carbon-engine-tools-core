@@ -9,7 +9,7 @@ const HELP = `Usage:
 
 Options:
   --index <file>          Source resfileindex for the selected exact build.
-  --shader-target <id>   Audited shader target, for example frontier-webgl2.
+  --shader-target <id>   Audited shader target, for example eve-webgl2.
   --build <id>           Exact numeric source build.
   --out <file>           Deterministic source-inventory JSON output.
   --generated-at <time>  Optional reproducible ISO timestamp.

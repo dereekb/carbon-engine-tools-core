@@ -64,12 +64,12 @@ test("CjsToolAudio is the target-aware front-facing audio builder", () =>
   const library = tool.Build({
     indexEntries: CjsToolAudioBuilder.parseIndexEntries(INDEX_TEXT),
     soundbanksInfo: SOUNDBANKS_INFO,
-    sourceTarget: "frontier",
+    sourceTarget: "eve",
     sourceBuild: "3438337"
   });
 
-  assert.equal(library.sourceTarget, "frontier");
-  assert.equal(library.sourceGame, "Frontier");
+  assert.equal(library.sourceTarget, "eve");
+  assert.equal(library.sourceGame, "Eve");
   assert.equal(CjsToolAudioBuilder.parseIndexEntries(INDEX_TEXT).length, 4);
   assert.throws(() => CjsToolAudio.build({
     indexEntries: [],
@@ -303,17 +303,17 @@ test("CjsToolAudioBuilder attaches optional eventMedia + embeddedMedia additivel
   assert.deepEqual(withTables.embeddedMedia["900001"], { bank: "524:0", offset: 96, byteLength: 64 });
 });
 
-test("audio builder supports audited Frontier inputs and rejects unaudited targets", () =>
+test("audio builder supports audited EVE inputs and rejects unaudited targets", () =>
 {
-  const frontier = CjsToolAudioBuilder.build({
+  const eve = CjsToolAudioBuilder.build({
     indexEntries: CjsToolAudioBuilder.parseIndexEntries(INDEX_TEXT),
     soundbanksInfo: SOUNDBANKS_INFO,
-    sourceTarget: "frontier",
+    sourceTarget: "eve",
     sourceBuild: "3438337"
   });
 
-  assert.equal(frontier.sourceTarget, "frontier");
-  assert.equal(frontier.sourceGame, "Frontier");
+  assert.equal(eve.sourceTarget, "eve");
+  assert.equal(eve.sourceGame, "Eve");
   assert.throws(() => CjsToolAudioBuilder.build({
     indexEntries: CjsToolAudioBuilder.parseIndexEntries(INDEX_TEXT),
     soundbanksInfo: SOUNDBANKS_INFO,

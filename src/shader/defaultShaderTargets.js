@@ -1,22 +1,5 @@
 export const DefaultShaderTargetData = Object.freeze([
     Object.freeze({
-        id: "frontier-webgl2",
-        target: "frontier",
-        sourceProfile: "effect.dx11",
-        outputProfile: "effect.webgl2",
-        qualityTiers: Object.freeze([ "hi" ]),
-        sourceFamilies: Object.freeze([ "dx11-sm5.0" ]),
-        selectionPolicy: Object.freeze({
-            sourceFamily: "dx11-sm5.0",
-            permutationMode: "all",
-        }),
-        qualificationPolicy: Object.freeze({
-            level: "structural",
-            nativeComparison: "not-applicable",
-        }),
-        overlay: "webgl2",
-    }),
-    Object.freeze({
         id: "eve-webgl2",
         target: "eve",
         sourceProfile: "effect.dx11",

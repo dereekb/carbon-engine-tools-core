@@ -3,7 +3,7 @@
  * validated bytes. `CjsToolIndex` is the facade over complete indexes and cached
  * retrieval; readers, sources and parsers cover the game's comma-separated index
  * and the JSON `carbon.resource-index`; `CjsToolIndexOverlayStore` holds
- * persistent overlays and `CjsToolIndexSuppliedStore` supplied indexes.
+ * persistent overlays.
  */
 export { CjsToolIndexReader } from "./CjsToolIndexReader.js";
 export { CjsToolIndexBuildResolver } from "./CjsToolIndexBuildResolver.js";
@@ -36,7 +36,6 @@ export { CjsToolIndexSource } from "./CjsToolIndexSource.js";
 export { CjsToolIndexOverlaySource } from "./CjsToolIndexOverlaySource.js";
 export { CjsToolIndexOverlay, CjsToolIndexOverlayStore } from "./CjsToolIndexOverlayStore.js";
 export { CjsToolIndexCache } from "./CjsToolIndexCache.js";
-export { CjsToolIndexSuppliedStore } from "./CjsToolIndexSuppliedStore.js";
 export { CjsToolIndexGraph } from "./CjsToolIndexGraph.js";
 export { CjsToolIndexAnswerCatalog } from "./CjsToolIndexAnswerCatalog.js";
 export { CjsToolResFileSystemLocal } from "./CjsToolResFileSystemLocal.js";

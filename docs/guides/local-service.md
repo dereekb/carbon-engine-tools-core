@@ -154,7 +154,7 @@ including localisation references to another target. The next request reopens
 what it needs. Timer intervals and active requests may delay expiry; limits
 apply to retained idle owners, not peak allocations inside active requests.
 
-The canonical client targets include `frontier`, `eve`, `serenity`, and
+The canonical client targets include `eve`, `serenity`, and
 `infinity`; `netease` is provider metadata. The default total of two units is
 conservative for a 3.9 GB host. Four fully warmed current pairs have not been
 measured together and cannot be promised to fit safely in that memory. Keep the

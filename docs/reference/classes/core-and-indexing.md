@@ -254,16 +254,6 @@ Cached, read-only remote payload source opened from one complete index graph.
 - Visibility: Public
 - Kind: CarbonEngineJS
 
-<!-- class:CjsToolIndexSuppliedStore -->
-## `CjsToolIndexSuppliedStore`
-
-Resource indexes a user hands us, for a client whose binaries are not public.
-
-- Export: `@carbonenginejs/tools-core/index`
-- Source: `src/indexing/CjsToolIndexSuppliedStore.js`
-- Visibility: Public
-- Kind: CarbonEngineJS
-
 <!-- class:CjsToolIndexTargetProfile -->
 ## `CjsToolIndexTargetProfile`
 

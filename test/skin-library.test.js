@@ -174,10 +174,6 @@ test("exports target-aware SKIN and SKINR builder families", () =>
 {
     assert.equal(CjsToolSkinBuilder.schema, "carbonenginejs.skinLibrary");
     assert.equal(CjsToolSkinrBuilder.schema, "carbonenginejs.skinrLibrary");
-    assert.throws(
-        () => CjsToolSkin.buildSkin({ ...BuildOptions(), sourceTarget: "frontier" }),
-        /does not use game Eve|does not support target frontier/u,
-    );
 });
 
 test("builds API-shaped developer SKIN maps and reverse indexes", () =>

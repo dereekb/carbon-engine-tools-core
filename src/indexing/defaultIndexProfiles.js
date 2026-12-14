@@ -68,29 +68,4 @@ export const DefaultIndexProfileData = Object.freeze([
             infinity: Object.freeze({ metadataToken: "INFINITY" }),
         }),
     }),
-    Object.freeze({
-        target: "frontier",
-        game: "Frontier",
-        provider: "ccp",
-        label: "EVE Frontier resources",
-        defaultBuildRef: "latest",
-        // Frontier's binaries are not public - every hashed payload on the
-        // binaries host answers 401, and `resfileindex.txt` is one of them -
-        // while every resource it names is served publicly. So the index is
-        // supplied from an installed client and read from the data root, and
-        // the app file index, which exists only to discover that one file, is
-        // not read at all. See `CjsToolIndexSuppliedStore`.
-        indexSource: "supplied",
-        remote: Object.freeze({
-            metadataBaseUrl: "https://binaries.shared.reitnorf.com",
-            indexBaseUrl: "https://binaries.shared.reitnorf.com",
-            appBaseUrl: "https://binaries.shared.reitnorf.com",
-            resBaseUrl: "https://resources.shared.reitnorf.com",
-        }),
-        clients: Object.freeze({
-            stillness: Object.freeze({
-                metadataToken: "STILLNESS",
-            }),
-        }),
-    }),
 ]);

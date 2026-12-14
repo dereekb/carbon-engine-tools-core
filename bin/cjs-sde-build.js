@@ -23,12 +23,7 @@ import process from "node:process";
 import {
     CjsToolIndexCache,
     CjsToolIndex,
-    CjsToolIndexSuppliedStore,
 } from "../src/indexing/index.js";
-import { resolveDataRoot } from "../src/cache/resolveDataRoot.js";
-import { ProjectMapObjects } from "../src/sde/build/projectMapObjects.js";
-import Database from "better-sqlite3";
-import fs from "node:fs";
 import {
     CJS_DEFAULT_LANGUAGES,
     CJS_LOCALIZATION_FILES,
@@ -75,7 +70,6 @@ function ParseArguments(argv)
         language: CJS_DEFAULT_LANGUAGES.join(","),
         out: null,
         cache: null,
-        data: null,
         timeout: 300000
     };
 
@@ -104,13 +98,8 @@ const cacheDirectory = options.cache ?? process.env.CJS_TOOL_CACHE ?? null;
 // The default request timeout is 30s, which a localisation pickle does not
 // reliably finish inside: they are 8 MB stored, from a Chinese CDN, and a
 // timeout here fails the whole build after the download has mostly happened.
-// A target whose resource index is supplied rather than discovered - Frontier
-// is the one today - cannot open at all without this store, because there is no
-// app index to read the file list out of.
-const supplied = new CjsToolIndexSuppliedStore(resolveDataRoot(options.data));
 const index = new CjsToolIndex({
     requestTimeoutMs: Number(options.timeout),
-    supplied,
     ...(cacheDirectory ? { cache: new CjsToolIndexCache({ directory: cacheDirectory }) } : {})
 });
 const source = await index.OpenTarget(options.target, options.build);
@@ -159,10 +148,8 @@ const primaryLanguage = languages[0];
  * Fetches a source's file, or null when the build does not ship it and the
  * profile marks the source `required: false`. A required source still throws.
  *
- * Publishers drop files between builds: EVE Frontier build 3573151 removed the
- * whole map (`regions.static`, `systems.static`, `solarsystemcontent.static`
- * and the rest), and a table the profile already calls optional should then be
- * absent from the export rather than stop it.
+ * Publishers drop files between builds, and a table the profile already calls
+ * optional should then be absent from the export rather than stop it.
  *
  * @param {{ table: string, required?: boolean }} descriptor Source descriptor.
  * @param {string} resPath The file to fetch.
@@ -318,8 +305,7 @@ for (const descriptor of profile.SourcesByContainer("schemabound"))
 // also supplies the solar-system columns the systems container has no room for -
 // the topology flags, the star, the anchoring rules and the faction.
 // Landmarks share the embedded-schema family with the celestial container.
-// A profile need not declare every table: EVE Frontier's covers the four an
-// identity join needs and no map at all. These two are read by name rather than
+// A profile need not declare every table. These two are read by name rather than
 // by container family, so absence has to be checked here rather than falling out
 // of an empty loop.
 const landmarksSource = profile.GetSource("landmarks");
@@ -364,37 +350,6 @@ if (celestialFile)
     for (const table of [ "mapPlanets", "mapMoons", "mapAsteroidBelts", "mapStars", "mapStargates", "mapSecondarySuns" ])
     {
         projected[table] = celestials[table];
-    }
-}
-
-// EVE Frontier's celestials from build 3573151: SQLite shipped as an app file,
-// supplied with the indexes because the binaries host serves no app files.
-const mapObjectSources = new Map(profile.SourcesByContainer("mapobjects").map(entry => [ entry.path, entry ]));
-
-for (const descriptor of mapObjectSources.values())
-{
-    const file = supplied.GetAppFilePath(resolved.target, resolved.build, descriptor.path);
-
-    if (!fs.existsSync(file))
-    {
-        if (descriptor.required) throw new Error(`${descriptor.path} was not supplied for build ${resolved.build}: ${file}`);
-
-        process.stdout.write(`  ${descriptor.table.padEnd(20)} SKIPPED - ${descriptor.path} was not supplied\n`);
-        continue;
-    }
-
-    const database = new Database(file, { readonly: true, fileMustExist: true });
-
-    try
-    {
-        Object.assign(projected, ProjectMapObjects({
-            celestials: database.prepare("SELECT * FROM celestials").all(),
-            npcStations: database.prepare("SELECT * FROM npcStations").all(),
-        }));
-    }
-    finally
-    {
-        database.close();
     }
 }
 

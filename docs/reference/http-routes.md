@@ -67,8 +67,6 @@ unreachable with no prepared fallback. The resource facet is still reported.
 ```text
 GET /targets
 GET /eve/latest/build
-GET /frontier/latest/build
-GET /frontier/latest/res
 GET /eve/<exact-build>/res/<path>
 GET /eve/<build>/res/resfiles
 GET /eve/<build>/resfiles
@@ -203,7 +201,7 @@ clients is currently on:
 ```
 
 Unknown targets return `404`. `clients` is always an array, even for
-single-client providers (`serenity`, `infinity`, and `ccp` under `Frontier`).
+single-client providers (`serenity` and `infinity`).
 A client that fails to resolve carries its own `error` and `null` build rather
 than failing the whole request, so other clients remain inspectable.
 
@@ -820,13 +818,6 @@ GET /eve/<sde-build>/weapons/ammunition/<ammunition-typeID>
 GET /eve/<sde-build>/weapons/projectiles[/<graphicID>]
 GET /eve/<sde-build>/weapons/groups[/<groupID>]
 ```
-
-The same routes support `/frontier/<sde-build>/weapons`. Frontier uses its
-own generated SDE and authored Module groups, including extractors and types
-without market membership. Only entries with models appear in this visual
-catalog. `projectiles` is empty until Frontier projectile associations are
-qualified; ammunition compatibility remains available. These records describe
-visual mounting, not complete in-game fitting restrictions.
 
 Ammunition compatibility comes from dogma charge groups and size, not filename
 or market-name guessing. Weapon records expose `slot` as the weapon's natural

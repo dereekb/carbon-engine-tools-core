@@ -283,16 +283,13 @@ export function BuildDnaIndex(sde)
  * A browser needs one request answering "what can this source draw, and what is
  * each of them called". On Tranquility that came from the skin catalogue, which
  * is built from the skin family - and a source can have an export without it.
- * EVE Frontier is the case: types, graphics, groups and categories, no skins.
  *
  * ## It does not reuse the index's hull entries, and that is deliberate
  *
  * Those are filtered by `published` and by category, because the search ranks
- * what a person is likely to have meant. Applied to Frontier that leaves
- * **eighteen** rows out of 5,472 types with a real hull: almost nothing in that
- * client is published, and its ship groups sit in EVE-era categories. A browser
- * showing eighteen hulls on a client full of them is not a filtered browser, it
- * is a broken one.
+ * what a person is likely to have meant. Applied to a source that publishes
+ * little, that leaves almost nothing: a browser showing a handful of hulls on a
+ * client full of them is not a filtered browser, it is a broken one.
  *
  * So the rows are every type with a hull graphic, and `published` travels as a
  * field rather than as a gate. Which of them to show, and in what order, is the

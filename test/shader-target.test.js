@@ -1,22 +1,22 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { CjsToolShaderTarget, CjsToolShaderTargetRegistry } from "../src/index.js";
+import { CjsToolShaderTargetRegistry } from "../src/index.js";
 
 const StandardPbr = "res:/graphics/effect.dx11/managed/space/characters/standardpbr.sm_hi";
 
-test("catalogs Frontier WebGL2 outputs under its profile and exact build", () =>
+test("catalogs EVE WebGL2 outputs under its profile and exact build", () =>
 {
     const targets = new CjsToolShaderTargetRegistry();
-    const target = targets.Get("frontier-webgl2");
+    const target = targets.Get("eve-webgl2");
     const catalog = target.CreateCatalog([ StandardPbr ], { build: 3438337 });
 
     assert.deepEqual(target.toJSON(), {
-        id: "frontier-webgl2",
-        target: "frontier",
+        id: "eve-webgl2",
+        target: "eve",
         sourceProfile: "effect.dx11",
         outputProfile: "effect.webgl2",
-        qualityTiers: [ "hi" ],
+        qualityTiers: [ "depth", "hi" ],
         sourceFamilies: [ "dx11-sm5.0" ],
         selectionPolicy: {
             sourceFamily: "dx11-sm5.0",
@@ -29,11 +29,11 @@ test("catalogs Frontier WebGL2 outputs under its profile and exact build", () =>
         overlay: "webgl2",
     });
     assert.deepEqual(catalog, {
-        id: "frontier-webgl2",
-        target: "frontier",
-        game: "Frontier",
+        id: "eve-webgl2",
+        target: "eve",
+        game: "Eve",
         provider: "ccp",
-        client: "stillness",
+        client: "tranquility",
         build: "3438337",
         sourceProfile: "effect.dx11",
         outputProfile: "effect.webgl2",
@@ -54,15 +54,15 @@ test("catalogs Frontier WebGL2 outputs under its profile and exact build", () =>
     });
 });
 
-test("keeps Frontier shader targets separate from EVE and unaudited tiers", () =>
+test("keeps shader targets separate by output profile and unaudited tiers", () =>
 {
     const targets = new CjsToolShaderTargetRegistry();
-    const target = targets.Get("frontier-webgl2");
+    const target = targets.Get("eve-webgl2");
 
     assert.equal(target.SupportsSourcePath(StandardPbr), true);
-    assert.equal(target.SupportsSourcePath(StandardPbr.replace(".sm_hi", ".sm_depth")), false);
-    assert.equal(targets.Find("frontier", "effect.webgl2"), target);
-    assert.equal(targets.Find("eve", "effect.webgl2").id, "eve-webgl2");
+    assert.equal(target.SupportsSourcePath(StandardPbr.replace(".sm_hi", ".sm_lo")), false);
+    assert.equal(targets.Find("eve", "effect.webgl2"), target);
+    assert.equal(targets.Find("eve", "effect.webgpu").id, "eve-webgpu");
     assert.throws(
         () => target.CreateCatalog([ StandardPbr ], { build: "latest" }),
         /requires an exact build/,
@@ -88,44 +88,12 @@ test("catalogs WebGPU targets without weakening exact-build validation", () =>
     assert.throws(() => target.CreateCatalog([ sourcePath ], { build: "latest" }), /exact build/u);
 });
 
-test("future Frontier WebGPU targets require format-owned native comparison", () =>
+test("catalogs only index resolutions from one exact build", () =>
 {
-    const data = {
-        id: "frontier-webgpu",
-        target: "frontier",
-        sourceProfile: "effect.dx11",
-        outputProfile: "effect.webgpu",
-        qualityTiers: [ "hi" ],
-        sourceFamilies: [ "dx11-sm5.0" ],
-        selectionPolicy: {
-            sourceFamily: "dx11-sm5.0",
-            permutationMode: "selected",
-        },
-        qualificationPolicy: {
-            level: "structural",
-            nativeComparison: "pending-audit",
-        },
-    };
-
-    assert.throws(
-        () => new CjsToolShaderTarget(data),
-        /must require native HLSLcc comparison/u,
-    );
-    assert.equal(new CjsToolShaderTarget({
-        ...data,
-        qualificationPolicy: {
-            level: "native-hlslcc",
-            nativeComparison: "required",
-        },
-    }).qualificationPolicy.level, "native-hlslcc");
-});
-
-test("catalogs only index resolutions from one exact Frontier build", () =>
-{
-    const target = new CjsToolShaderTargetRegistry().Get("frontier-webgl2");
+    const target = new CjsToolShaderTargetRegistry().Get("eve-webgl2");
     const resolution = {
-        target: "frontier",
-        game: "Frontier",
+        target: "eve",
+        game: "Eve",
         provider: "ccp",
         build: "3438337",
         logicalPath: StandardPbr,
@@ -142,7 +110,7 @@ test("catalogs only index resolutions from one exact Frontier build", () =>
         /builds are mixed/,
     );
     assert.throws(
-        () => target.CreateCatalogFromResolutions([ { ...resolution, target: "eve", game: "Eve" } ]),
-        /does not match target frontier/,
+        () => target.CreateCatalogFromResolutions([ { ...resolution, target: "serenity" } ]),
+        /does not match target eve/,
     );
 });

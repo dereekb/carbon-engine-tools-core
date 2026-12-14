@@ -20,9 +20,9 @@ test("WebGL builder verifies sources and emits deterministic qualified reports",
 {
     const directory = await fs.mkdtemp(path.join(os.tmpdir(), "tools-core-webgl-builder-"));
     const source = createSource({
-        target: "frontier",
-        game: "Frontier",
-        client: "stillness",
+        target: "eve",
+        game: "Eve",
+        client: "tranquility",
         logicalPath: WebglPath,
         bytes: "compiled-webgl-source",
     });
@@ -32,7 +32,7 @@ test("WebGL builder verifies sources and emits deterministic qualified reports",
     context.after(async () => fs.rm(directory, { recursive: true, force: true }));
 
     const first = await builder.Build({
-        shaderTarget: "frontier-webgl2",
+        shaderTarget: "eve-webgl2",
         build: "77",
         source,
         sourcePaths: [ WebglPath ],
@@ -40,7 +40,7 @@ test("WebGL builder verifies sources and emits deterministic qualified reports",
         onProgress: (event) => progress.push(event),
     });
     const second = await builder.Build({
-        shaderTarget: "frontier-webgl2",
+        shaderTarget: "eve-webgl2",
         build: "77",
         source,
         sourcePaths: [ WebglPath ],
@@ -151,9 +151,9 @@ test("failed shader runs roll back staging and do not publish output", async con
 {
     const directory = await fs.mkdtemp(path.join(os.tmpdir(), "tools-core-shader-rollback-"));
     const source = createSource({
-        target: "frontier",
-        game: "Frontier",
-        client: "stillness",
+        target: "eve",
+        game: "Eve",
+        client: "tranquility",
         logicalPath: WebglPath,
         bytes: "compiled-source",
     });
@@ -164,7 +164,7 @@ test("failed shader runs roll back staging and do not publish output", async con
 
     await assert.rejects(
         () => builder.Build({
-            shaderTarget: "frontier-webgl2",
+            shaderTarget: "eve-webgl2",
             build: "77",
             source,
             sourcePaths: [ WebglPath ],
@@ -182,15 +182,15 @@ test("force transactionally replaces a conflicting immutable output", async cont
 {
     const directory = await fs.mkdtemp(path.join(os.tmpdir(), "tools-core-shader-force-"));
     const source = createSource({
-        target: "frontier",
-        game: "Frontier",
-        client: "stillness",
+        target: "eve",
+        game: "Eve",
+        client: "tranquility",
         logicalPath: WebglPath,
         bytes: "compiled-force-source",
     });
     const builder = new CjsToolShaderBuilderWebgl({ format: QualifiedFormat });
     const options = {
-        shaderTarget: "frontier-webgl2",
+        shaderTarget: "eve-webgl2",
         build: "77",
         source,
         sourcePaths: [ WebglPath ],
@@ -223,9 +223,9 @@ test("qualified builds install and safely reuse immutable persistent overlays", 
     const outputDirectory = path.join(directory, "output");
     const overlays = new CjsToolIndexOverlayStore(path.join(directory, "data.local"));
     const source = createSource({
-        target: "frontier",
-        game: "Frontier",
-        client: "stillness",
+        target: "eve",
+        game: "Eve",
+        client: "tranquility",
         logicalPath: WebglPath,
         bytes: "compiled-overlay-source",
     });
@@ -234,23 +234,23 @@ test("qualified builds install and safely reuse immutable persistent overlays", 
     context.after(async () => fs.rm(directory, { recursive: true, force: true }));
 
     const first = await builder.Build({
-        shaderTarget: "frontier-webgl2",
+        shaderTarget: "eve-webgl2",
         build: "77",
         source,
         sourcePaths: [ WebglPath ],
         outputDirectory,
     });
     const second = await builder.Build({
-        shaderTarget: "frontier-webgl2",
+        shaderTarget: "eve-webgl2",
         build: "77",
         source,
         sourcePaths: [ WebglPath ],
         outputDirectory,
     });
-    const installed = await overlays.OpenTarget("frontier", "77", {
-        game: "Frontier",
+    const installed = await overlays.OpenTarget("eve", "77", {
+        game: "Eve",
         provider: "ccp",
-        client: "stillness",
+        client: "tranquility",
     });
 
     assert.equal(installed.length, 1);
@@ -303,7 +303,7 @@ test("qualified builds install and safely reuse immutable persistent overlays", 
     // The emitter can change without any source changing, and then the stored
     // translation is the stale thing. --rebuild is how that gets rebuilt.
     const forced = await builder.Build({
-        shaderTarget: "frontier-webgl2",
+        shaderTarget: "eve-webgl2",
         build: "77",
         source,
         sourcePaths: [ WebglPath ],
@@ -314,11 +314,11 @@ test("qualified builds install and safely reuse immutable persistent overlays", 
     assert.equal(forced.report.entries[0].reused, undefined);
 
     assert.equal(index.schema, "carbon.resource-index");
-    assert.equal(index.target, "frontier");
+    assert.equal(index.target, "eve");
     assert.equal(index.payloadLayout, "content-address");
     assert.equal(index.rowCount, 1);
     assert.equal(index.resources[0].location, `${sourceAddress}.webgl2`);
-    assert.equal(index.producer.shaderTarget, "frontier-webgl2");
+    assert.equal(index.producer.shaderTarget, "eve-webgl2");
     assert.equal(
         installed[0].GetPayloadPath(resolved.record),
         path.join(directory, "data.local", "ResFiles", ...`${sourceAddress}.webgl2`.split("/")),

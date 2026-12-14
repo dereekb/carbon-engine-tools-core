@@ -234,41 +234,11 @@ test("built-in latest is not a client alias and each Chinese target owns exactly
     assert.equal(serenity.ResolveClient("serenity").id, "serenity");
 });
 
-test("registers independent target profiles for Eve and Frontier", async () =>
+test("registers the Eve target profile", () =>
 {
-    const registry = new CjsToolIndexTargetProfileRegistry();
-    const eve = registry.Get("eve");
-    const frontier = registry.Get("frontier");
+    const eve = new CjsToolIndexTargetProfileRegistry().Get("eve");
 
     assert.equal(eve.game, "Eve");
-    assert.equal(frontier.game, "Frontier");
-    assert.equal(frontier.ResolveClient("stillness").metadataToken, "STILLNESS");
-    assert.equal(frontier.remote.metadataBaseUrl, "https://binaries.shared.reitnorf.com");
-    assert.equal(frontier.remote.resBaseUrl, "https://resources.shared.reitnorf.com");
-
-    // Frontier's index is supplied, so "latest" is no longer the publisher's
-    // newest build: that build's index cannot be fetched by anyone, and naming
-    // it would answer every route with a 404 under a number that looks right.
-    // It asks what has been supplied instead, and says so when nothing has.
-    assert.equal(frontier.indexSource, "supplied");
-    assert.equal(eve.indexSource, "app");
-
-    const requests = [];
-    const tool = new CjsToolIndex({
-        fetch: createFetch({
-            "https://binaries.shared.reitnorf.com/eveclient_STILLNESS.json": jsonResponse({
-                build: "3438337",
-                protected: "true",
-            }),
-        }, requests),
-        cache: null,
-    });
-
-    await assert.rejects(
-        () => tool.ResolveTargetBuild("frontier", "latest"),
-        /supplies its own resource index/u,
-    );
-    assert.deepEqual(requests, [], "a supplied target's builds are not a metadata question");
 });
 
 test("rejects separate client and friendly build references", async () =>

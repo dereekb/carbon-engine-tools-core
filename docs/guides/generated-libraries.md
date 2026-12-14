@@ -13,32 +13,24 @@ different targets or builds must not be combined.
 
 Current support is:
 
-| Library | EVE | Frontier | Serenity / Infinity |
-| --- | --- | --- | --- |
-| Audio | Supported | Supported | Not audited |
-| SKIN/SKINR | Supported | Not audited | Not audited |
-| Weapons | Supported | Visual turret catalog | Supported |
-| Official JSONL SDE | Supported | Not applicable | Not audited |
+| Library | EVE | Serenity / Infinity |
+| --- | --- | --- |
+| Audio | Supported | Not audited |
+| SKIN/SKINR | Supported | Not audited |
+| Weapons | Supported | Supported |
+| Official JSONL SDE | Supported | Not audited |
 
 The character library builder is retired until the runtime character library
 is remade.
 
 ## Commands
 
-Frontier's client-generated SDE includes `marketGroups` and `typeDogma`.
-Build it with `cjs-sde-build --target frontier --build <exact-build> --out <database>`
-and place the database under that target/build's SDE cache before running
-`build:weapons -- --target frontier --build <exact-build>`. Its visual catalog
-selects published weapon/extractor Module groups with authored graphics;
-market membership is optional. Projectile graphics and complete game fitting
-restrictions are not inferred from EVE.
-
 ```powershell
 npm run prepare:sde -- --cache <cache> [--build <exact-build>]
-npm run build:audio -- --index <resfileindex.txt> --cache <cache> --soundbanksinfo <file-or-res-path> --target <eve|frontier> --build <build> [--out <library.json>] [--enrichment <audio-metadata.json>] [--event-media] [--sfx] [--music] [--language <bcp47-tag>]
+npm run build:audio -- --index <resfileindex.txt> --cache <cache> --soundbanksinfo <file-or-res-path> --target <eve> --build <build> [--out <library.json>] [--enrichment <audio-metadata.json>] [--event-media] [--sfx] [--music] [--language <bcp47-tag>]
 npm run build:skins -- --cache <cache> --build <build|latest> [--auto-prepare]
 npm run build:weapons -- --cache <cache> --build <build|latest> [--auto-prepare]
-npm run catalog:shader -- --index <resfileindex.txt> --shader-target frontier-webgl2 --build <build> --out <catalog.json>
+npm run catalog:shader -- --index <resfileindex.txt> --shader-target eve-webgl2 --build <build> --out <catalog.json>
 npm run build:shader:webgl -- --shader-target eve-webgl2 --build latest --out <output>
 npm run build:shader:webgpu -- --shader-target eve-webgpu --build latest --out <output>
 ```

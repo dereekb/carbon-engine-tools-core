@@ -17,13 +17,13 @@ test("shader catalog CLI writes an offline exact-build inventory", async context
     context.after(() => fs.rm(directory, { recursive: true, force: true }));
     await fs.writeFile(indexPath, [
         "res:/graphics/effect.dx11/managed/space/characters/standardpbr.sm_hi,90/source,1a846e224f05d7ae9e8d33e9d054c1cc,526654,61005,",
-        "res:/graphics/effect.dx11/managed/space/characters/standardpbr.sm_depth,91/depth,,,,",
+        "res:/graphics/effect.dx11/managed/space/characters/standardpbr.sm_lo,91/depth,,,,",
     ].join("\n"));
 
     const result = spawnSync(process.execPath, [
         Executable,
         "--index", indexPath,
-        "--shader-target", "frontier-webgl2",
+        "--shader-target", "eve-webgl2",
         "--build", "3438337",
         "--out", outputPath,
         "--generated-at", "2026-07-19T00:00:00Z",
@@ -32,7 +32,7 @@ test("shader catalog CLI writes an offline exact-build inventory", async context
     assert.equal(result.status, 0, result.stderr);
     const catalog = JSON.parse(await fs.readFile(outputPath, "utf8"));
 
-    assert.equal(catalog.shaderTarget, "frontier-webgl2");
+    assert.equal(catalog.shaderTarget, "eve-webgl2");
     assert.equal(catalog.build, "3438337");
     assert.equal(catalog.sourceCount, 1);
     assert.match(result.stdout, /"sourceCount": 1/u);
@@ -52,7 +52,7 @@ test("shader catalog CLI rejects friendly builds", async context =>
     const result = spawnSync(process.execPath, [
         Executable,
         "--index", indexPath,
-        "--shader-target", "frontier-webgl2",
+        "--shader-target", "eve-webgl2",
         "--build", "latest",
         "--out", path.join(directory, "catalog.json"),
     ], { encoding: "utf8" });

@@ -772,14 +772,6 @@ test("serves resource resolution and validated fetch-to-cache requests", async c
                         libraries: [ "audio", "character" ],
                         topics: [ "app", "res", "sde" ],
                     },
-                    {
-                        id: "frontier",
-                        game: "Frontier",
-                        provider: "ccp",
-                        client: "stillness",
-                        libraries: [ "audio", "shader" ],
-                        topics: [ "app", "res" ],
-                    },
                 ];
             },
             async ResolveTargetBuild(target, build)
@@ -924,14 +916,6 @@ test("serves resource resolution and validated fetch-to-cache requests", async c
                 client: null,
                 libraries: [ "audio", "character" ],
                 topics: [ "app", "res", "sde" ],
-            },
-            {
-                id: "frontier",
-                game: "Frontier",
-                provider: "ccp",
-                client: "stillness",
-                libraries: [ "audio", "shader" ],
-                topics: [ "app", "res" ],
             },
         ],
     });
@@ -1557,7 +1541,7 @@ test("retains an exact resource source until the latest build changes", async co
 
 test("serves a Black resource as parsed JSON through ?format=json", async context =>
 {
-    const hullBytes = await fs.readFile(path.join(FixtureDirectory, "fixtures", "ab1_t1.black"));
+    const hullBytes = await fs.readFile(path.join(FixtureDirectory, "fixtures", "synthetic_hull.black"));
     const hullPath = "res:/dx9/model/spaceobjectfactory/hulls/ab1_t1.black";
     const otherPath = "res:/dx9/model/spaceobjectfactory/hulls/ab1_t1.red";
     let openTargetCount = 0;
@@ -1912,7 +1896,7 @@ test("describes a target and its clients, always as an array", async context =>
 
     // A single-client target still answers with an array. Collapsing it to a
     // bare object would make every caller handle two shapes, and the one-client
-    // case - serenity, infinity, and ccp under Frontier - is the common one.
+    // case - serenity and infinity - is the common one.
     assert.equal(body.target, "serenity");
     assert.ok(Array.isArray(body.clients));
     assert.equal(body.clients.length, 1);

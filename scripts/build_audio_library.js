@@ -90,7 +90,7 @@ async function Main(argv)
     const options = ParseArgs(argv);
     if (options.help)
     {
-        console.log("build_audio_library --index <resfileindex.txt> --cache <dir> --soundbanksinfo <file> --build <id> [--out <file>] [--target <eve|frontier>] [--enrichment <file>] [--event-media] [--sfx] [--music] [--language <bcp47-tag>] [--generated-at <iso>] [--compact]");
+        console.log("build_audio_library --index <resfileindex.txt> --cache <dir> --soundbanksinfo <file> --build <id> [--out <file>] [--target <eve>] [--enrichment <file>] [--event-media] [--sfx] [--music] [--language <bcp47-tag>] [--generated-at <iso>] [--compact]");
         console.log("Library builders are target-specific. Only targets explicitly audited for audio can be selected.");
         return 0;
     }

@@ -31,7 +31,7 @@ const TranslationMarkerSchema = "carbon.translation-markers";
  *
  *  - the payload becomes `hash-safe`, so staleness can prove it unchanged;
  *  - two overlays naming the same bytes name one file, which is what lets the
- *    EVE and Frontier WebGL2 sets stop being two 150 MB copies; and
+ *    overlays of different targets stop being separate copies; and
  *  - the address changes only when the bytes change, so an HTTP route over it
  *    can be immutable and truthful at the same time.
  *

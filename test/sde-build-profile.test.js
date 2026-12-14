@@ -47,7 +47,7 @@ test("without the runtime FSD schemas the client profiles register readerless", 
     // SDE module down: the profiles still register, only their builds fail.
     const profiles = new CjsToolSdeBuildProfileRegistry(CreateDefaultSdeBuildProfileData(null));
 
-    for (const target of [ "serenity", "infinity", "frontier" ])
+    for (const target of [ "serenity", "infinity" ])
     {
         const profile = profiles.Get(target);
         assert.ok(profile.GetSource("types"), `${target} keeps its sources`);

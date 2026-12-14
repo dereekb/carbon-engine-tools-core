@@ -7,23 +7,6 @@ export const DefaultTargetData = Object.freeze([
         libraries: Object.freeze([ "audio", "shader", "skin", "skinr", "weapons" ]),
         topics: Object.freeze([ "app", "res", "sde", "icons", "map", "types", "skin", "skinr", "weapons" ]),
     }),
-    Object.freeze({
-        id: "frontier",
-        game: "Frontier",
-        provider: "ccp",
-        client: "stillness",
-        libraries: Object.freeze([ "audio", "shader", "weapons" ]),
-        // `sde`, `types` and `map` are here because Frontier has an SDE of its
-        // own, built from the client's static data by the build profile of the
-        // same name. Its map containers ARE read now: the same schema-driven
-        // sources the NetEase clients use, giving 274 regions, 2,163
-        // constellations and 24,026 systems - a larger universe than
-        // Tranquility's, not a subset.
-        //
-        // The skin family is the one topic this target still does not claim:
-        // Frontier's SKINR data is a different shape.
-        topics: Object.freeze([ "app", "res", "sde", "icons", "types", "weapons", "map" ]),
-    }),
     // Serenity and Infinity are separate targets rather than the single entry
     // that used to stand in for both. That entry named neither, and because it
     // declared `client: null` the `latest` answer resolved to whichever of the

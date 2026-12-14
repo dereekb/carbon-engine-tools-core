@@ -665,8 +665,8 @@ export class CjsToolHttpProxy
         //
         // A target is the identity; provider, game and client are things it has.
         // Addressing by `game + provider` needed two keys to reach one answer,
-        // and separated the four targets only by accident: Eve+ccp,
-        // Frontier+ccp, Eve+serenity and Eve+infinity happen to be distinct
+        // and separated the targets only by accident: Eve+ccp,
+        // Eve+serenity and Eve+infinity happen to be distinct
         // pairs, and nothing enforced that they would stay so.
         const metadataRoute = MatchMetadataRoute(url.pathname);
 
@@ -3902,8 +3902,7 @@ function MatchTargetRoute(pathname)
 
         return Object.freeze({
             // No `ccp -> eve` alias. A provider is not an address: it says who
-            // controls the data, and one provider serves two targets here
-            // (Frontier is ccp's as well), so the alias only ever meant "eve"
+            // controls the data, so the alias only ever meant "eve"
             // by convention. Removed with the provider-shaped routes.
             target: requestedTarget,
             build: decodeURIComponent(match[2]).toLowerCase(),

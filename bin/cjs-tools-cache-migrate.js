@@ -6,9 +6,9 @@
  *   custom/games/<game>/providers/<provider>/builds/... ->  custom/targets/<target>/builds/...
  *
  * Target is the identity; game and provider are things a target has. The old
- * layout separated the four targets only by accident - Eve+ccp, Frontier+ccp,
- * Eve+serenity and Eve+infinity happen to be distinct pairs, and nothing
- * enforced that they would stay so.
+ * layout separated the targets only by accident - Eve+ccp, Eve+serenity and
+ * Eve+infinity happen to be distinct pairs, and nothing enforced that they
+ * would stay so.
  *
  * Usage:
  *   node bin/cjs-tools-cache-migrate.js

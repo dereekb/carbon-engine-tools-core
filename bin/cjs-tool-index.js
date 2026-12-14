@@ -320,7 +320,6 @@ function printHelp()
 {
     process.stdout.write(`CarbonEngineJS tools-core index\n\n`);
     process.stdout.write(`Inspect:  node bin/cjs-tool-index.js --target:eve --build:latest\n`);
-    process.stdout.write(`Frontier: node bin/cjs-tool-index.js --target:frontier --build:latest\n`);
     process.stdout.write(`Client:   node bin/cjs-tool-index.js --target:infinity --build:latest\n`);
     process.stdout.write(`Indexes:  node bin/cjs-tool-index.js indexes --target:eve --build:latest --out:indexes\n`);
     process.stdout.write(`File:     node bin/cjs-tool-index.js --target:eve --build:latest --res:path/file.dds --out:files\n`);

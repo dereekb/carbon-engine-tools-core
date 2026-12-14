@@ -227,8 +227,7 @@ export class CjsToolBuildAuthority
      * Refuses rather than shrinks. If any target cannot be resolved the whole
      * set is unusable, because the missing entries are indistinguishable from
      * builds nobody keeps — and pruning against a short set is how the data
-     * loss happens. Frontier answering 401 for part of its index already stops
-     * an all-target prune by design; that behaviour belongs here.
+     * loss happens.
      *
      * @param {Object} request
      * @param {Array<String>} request.targets

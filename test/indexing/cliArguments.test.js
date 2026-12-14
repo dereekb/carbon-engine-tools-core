@@ -6,7 +6,7 @@ test("accepts colon, equals, and separate CLI option values", () =>
 {
     const args = parseArguments([
         "--profile-file:profiles.json",
-        "--target:frontier",
+        "--target:serenity",
         "--build=latest",
         "--all",
         "--audio-individual-media",
@@ -18,7 +18,7 @@ test("accepts colon, equals, and separate CLI option values", () =>
 
     assert.deepEqual(args, {
         _: [],
-        target: "frontier",
+        target: "serenity",
         profileFile: "profiles.json",
         build: "latest",
         res: "staticdata/types.bin",
