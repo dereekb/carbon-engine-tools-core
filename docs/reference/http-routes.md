@@ -763,7 +763,7 @@ GET /v1/auth/esi/fittings
 ```
 
 These are **not** `/<target>/<build>/` routes: they belong to the single stored
-user grant, not to a build. The service is loopback-only and holds one
+user grant, not to a build. The service listens on loopback only and holds one
 token; it is not a multi-user authorization server, and a deployed multi-user
 product needs its own per-user token custody rather than this.
 

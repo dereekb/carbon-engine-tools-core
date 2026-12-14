@@ -71,8 +71,10 @@ snapshot.
 JSON, resource-byte, and audio-byte responses include browser CORS headers and
 support private-network preflight. Audio responses support `HEAD`,
 `If-None-Match`, representation negotiation, and a single standard byte range.
-The existing local routes are read-only and unauthenticated, so the default
-listener remains loopback-only.
+The existing local routes are read-only and unauthenticated, so the service
+listens on loopback only (`127.0.0.1` or `::1`). A host that exposes it behind
+its own site, through a reverse proxy, sets `CJS_TOOL_ALLOW_ORIGIN` to that
+site's origin, or to `none`; the default `*` suits a local tool only.
 
 An optional neutral music library may be mounted explicitly:
 

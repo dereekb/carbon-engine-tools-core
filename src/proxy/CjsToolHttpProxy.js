@@ -30,11 +30,11 @@ export const TOOLS_SERVICE_PROTOCOL_VERSION = 1;
  * own machine, answering a page served from a different port, where every
  * request is cross-origin by construction and there is nothing to protect.
  *
- * It is the wrong answer for the one place this is also deployed — a public
- * droplet behind a public site, where `*` invites any page anywhere to pull
- * EVE resources through it, on its bandwidth and its warmed cache. There the
- * origin is set to the site's own, and the site's own pages do not need it at
- * all, since they are same-origin and never consult CORS.
+ * The service listens on loopback only (bin/cjs-tools-service.js). A host that
+ * deploys it behind a site, through a reverse proxy, sets the origin to that
+ * site's own: there `*` would invite any page anywhere to pull EVE resources
+ * through it, on its bandwidth and its warmed cache. The site's own pages do
+ * not need it at all, since they are same-origin and never consult CORS.
  *
  * `CJS_TOOL_ALLOW_ORIGIN=none` omits the headers entirely. Worth saying
  * plainly: none of this is access control. It governs what a *browser* lets a
