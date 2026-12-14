@@ -59,7 +59,16 @@ export const QUERY_INDEXES = Object.freeze([
     Object.freeze({ table: "mapSecondarySuns", field: "solarSystemID" }),
     Object.freeze({ table: "mapSolarSystems", field: "constellationID" }),
     Object.freeze({ table: "mapSolarSystems", field: "regionID" }),
-    Object.freeze({ table: "mapConstellations", field: "regionID" })
+    Object.freeze({ table: "mapConstellations", field: "regionID" }),
+    // The type filters a fitting consumer asks in bulk (scene-director, staging
+    // one 300-ship battle: 25 `groupID` for its skill groups and module
+    // families, 90 `variationParentTypeID` for each module's meta variants,
+    // and a `graphicID` per NPC hull it resolves). Each scanned all ~50,000
+    // `types` rows at 210-420 ms, one at a time on the service's one thread,
+    // so 115 of them held every other request in line for about 25 seconds.
+    Object.freeze({ table: "types", field: "groupID" }),
+    Object.freeze({ table: "types", field: "variationParentTypeID" }),
+    Object.freeze({ table: "types", field: "graphicID" })
 ]);
 
 const NamePattern = /^[A-Za-z][A-Za-z0-9_]*$/u;
