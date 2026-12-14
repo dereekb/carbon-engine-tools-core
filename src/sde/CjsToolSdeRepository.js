@@ -134,22 +134,31 @@ export class CjsToolSdeRepository
         // `releaseDate` is upstream's publish time, which is the fact that makes
         // a cadence measurable. Best effort: a read-only data root must not fail
         // a resolution that already succeeded.
-        try
+        //
+        // An exact build is not observed, as the resource facet does not observe
+        // one: the caller named it, upstream said nothing. Recording it let any
+        // two callers pinned to different builds append a "transition" on every
+        // request (7,994 of a 9,586-line log were `exact-build`), and made
+        // `Latest` answer whichever pin asked last.
+        if (latest !== null || fallback !== null)
         {
-            const observations = await CjsToolBuildObservations.read(resolveDataRoot());
+            try
+            {
+                const observations = await CjsToolBuildObservations.read(resolveDataRoot());
 
-            await observations.Record({
-                target: target.id,
-                facet: "sde",
-                build,
-                released: latest?.releaseDate ?? null,
-                source: fallback !== null ? "newest-prepared-fallback" : latest?.source ?? "exact-build",
-                url: latest?.url ?? null,
-            });
-        }
-        catch
-        {
-            // Recording is not the caller's business.
+                await observations.Record({
+                    target: target.id,
+                    facet: "sde",
+                    build,
+                    released: latest?.releaseDate ?? null,
+                    source: fallback !== null ? "newest-prepared-fallback" : latest?.source ?? "exact-build",
+                    url: latest?.url ?? null,
+                });
+            }
+            catch
+            {
+                // Recording is not the caller's business.
+            }
         }
 
         const answering = await this.#AnsweringBuild(target, build, latest !== null);
