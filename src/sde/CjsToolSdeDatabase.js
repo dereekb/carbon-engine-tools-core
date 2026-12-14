@@ -718,6 +718,43 @@ export class CjsToolSdeTable
         return Object.freeze(rows.map(row => SerializeRow(this.name, row)));
     }
 
+    /**
+     * Lists the page of records whose key follows `after`, in key text order
+     * ("10" before "9"), for a caller that visits every record and does not
+     * care in which order.
+     *
+     * `List` orders numerically (`RECORD_ORDER`), an expression no index
+     * holds, so each of its pages sorts the whole table and then skips
+     * `offset` rows: walking `types` (54,142 rows) a thousand at a time cost
+     * 0.12 s for the first page and 0.82 s for the 46th, 33 s in all, one
+     * page at a time on the service's one thread. This seeks the primary key
+     * instead, so every page costs what the first one does.
+     *
+     * @param {Object} [options]
+     * @param {String|null} [options.after] the last key of the previous page; null starts the walk
+     * @param {Number} [options.limit] page size, 1 to the page maximum
+     */
+    async Walk(options = {})
+    {
+        const { limit } = NormalizePage(options);
+        const after = options.after === null || options.after === undefined ? null : String(options.after);
+        const rows = after === null
+            ? await All(
+                this.#database,
+                "SELECT record_id AS id, payload FROM sde_rows "
+                    + "WHERE table_name = ? ORDER BY record_id LIMIT ?",
+                [ this.name, limit ],
+            )
+            : await All(
+                this.#database,
+                "SELECT record_id AS id, payload FROM sde_rows "
+                    + "WHERE table_name = ? AND record_id > ? ORDER BY record_id LIMIT ?",
+                [ this.name, after, limit ],
+            );
+
+        return Object.freeze(rows.map(row => SerializeRow(this.name, row)));
+    }
+
     /** Searches common name fields and raw JSON without table-specific schema. */
     async Search(query, options = {})
     {

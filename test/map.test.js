@@ -368,6 +368,63 @@ test("the planner actually uses a locality index", async () =>
     }
 });
 
+test("a walk visits every record once by key, a page after another", async () =>
+{
+    const { database, source } = await OpenFixture();
+    const table = source.Table("types");
+    const seen = [];
+
+    for (let after = null; ;)
+    {
+        const page = await table.Walk({ after, limit: 4 });
+
+        if (!page.length) break;
+
+        assert.ok(page.length <= 4);
+        seen.push(...page.map(row => row.id));
+        after = page[page.length - 1].id;
+    }
+
+    // Key text order, not List's numeric one: "29633" before "3802".
+    assert.deepEqual(seen, [ "11", "14", "15", "1531", "29633", "3802" ]);
+    assert.deepEqual([ ...seen ].sort(), (await table.List({ limit: 100 })).map(row => row.id).sort(), "the same records List has");
+
+    await database.Close();
+});
+
+test("the type filters a fitting consumer asks in bulk seek an index", async () =>
+{
+    const { database, filePath, source } = await OpenFixture();
+
+    // The rows are the same with or without the index; only the plan says.
+    assert.deepEqual((await source.Table("types").Find("graphicID", "103")).map(row => row.id), [ "1531" ]);
+
+    await database.Close();
+
+    const handle = new Database(filePath, { readonly: true });
+
+    try
+    {
+        for (const field of [ "groupID", "variationParentTypeID", "graphicID" ])
+        {
+            const plan = handle
+                .prepare(
+                    "EXPLAIN QUERY PLAN SELECT record_id FROM sde_rows "
+                    + `WHERE table_name = ? AND CAST(json_extract(payload, '$."${field}"') AS TEXT) = ?`
+                )
+                .all("types", "1")
+                .map(row => row.detail)
+                .join(" ");
+
+            assert.match(plan, new RegExp(`sde_rows_q2_types_${field}`, "u"), `expected types.${field}'s index, got: ${plan}`);
+        }
+    }
+    finally
+    {
+        handle.close();
+    }
+});
+
 test("the index expression matches the path CjsToolSdeTable.Find builds", async () =>
 {
     // Guards the duplication called out in CjsToolSdeQueryIndexes: the two texts
