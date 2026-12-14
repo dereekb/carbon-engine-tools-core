@@ -218,3 +218,30 @@ test("the keep-set refuses rather than shrinking when a target cannot be resolve
 
     assert.ok(fine.builds.get("eve").has("3466501"));
 });
+
+test("the log is parsed again only when it changed", async () =>
+{
+    const directory = Root();
+    const file = path.join(directory, "observations.jsonl");
+
+    fs.writeFileSync(file, `${JSON.stringify({ target: "eve", facet: "sde", build: "3466000" })}\n`, "utf8");
+
+    const first = await CjsToolBuildObservations.read(directory);
+    const second = await CjsToolBuildObservations.read(directory);
+
+    assert.deepEqual(second.Builds("eve", "sde"), [ "3466000" ], "an unchanged log reads the same");
+
+    await first.Record({ target: "eve", facet: "sde", build: "3466200" });
+
+    assert.deepEqual(second.Builds("eve", "sde"), [ "3466000" ], "one view's record does not show in another");
+    assert.deepEqual((await CjsToolBuildObservations.read(directory)).Builds("eve", "sde"), [ "3466200", "3466000" ], "an append is read");
+
+    // Another process appending (the prefetch CLI) changes the size, so it is read too.
+    fs.appendFileSync(file, `${JSON.stringify({ target: "eve", facet: "sde", build: "3466501" })}\n`, "utf8");
+
+    assert.deepEqual((await CjsToolBuildObservations.read(directory)).Builds("eve", "sde"), [ "3466501", "3466200", "3466000" ]);
+
+    fs.writeFileSync(file, "", "utf8");
+
+    assert.deepEqual((await CjsToolBuildObservations.read(directory)).All(), [], "an emptied log reads empty");
+});
