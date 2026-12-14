@@ -8,7 +8,8 @@ import { CjsToolBlack } from "../src/index.js";
 import * as utils from "../src/utils.js";
 
 const FixtureDirectory = path.dirname(fileURLToPath(import.meta.url));
-const HullFixturePath = path.join(FixtureDirectory, "fixtures", "ab1_t1.black");
+// A synthetic SOF hull: made-up values (one "damage" locator set, two locators) written by the runtime's BlackWriter.
+const HullFixturePath = path.join(FixtureDirectory, "fixtures", "synthetic_hull.black");
 
 test("IsBlackPath recognizes .black resources case-insensitively", () =>
 {
@@ -18,7 +19,7 @@ test("IsBlackPath recognizes .black resources case-insensitively", () =>
     assert.equal(CjsToolBlack.isBlackPath(""), false);
 });
 
-test("ReadJson parses a real SOF hull Black file into public payload JSON", async () =>
+test("ReadJson parses a SOF hull Black file into public payload JSON", async () =>
 {
     const bytes = utils.toArrayBuffer(await fs.readFile(HullFixturePath));
     const payload = CjsToolBlack.readJson(bytes);
