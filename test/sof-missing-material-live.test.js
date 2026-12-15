@@ -16,9 +16,9 @@ import { CjsToolSofRepository } from "../src/sof/CjsToolSofRepository.js";
 const resourceBase = process.env.CJS_SOF_LAYOUT_RESOURCE_BASE;
 const MATERIALS = "res:/dx9/model/spaceobjectfactory/materials/";
 const DNAS = [
-    [ "Python Victorious Venom", "conb1_xx:tournament-xx-bs:concord:mesh?none;none;none;none:pattern?xx_prize;purple_graffiti_colorshift_polished;green_neon_graffiti_polished", "grey_blue_graffiti_colorshift_matt" ],
-    [ "Enforcer Victorious Venom", "conc1_t1:tournament-xx:concord:mesh?none;none;none;none:pattern?xx_prize;purple_graffiti_colorshift_polished;green_neon_graffiti_polished", "grey_blue_graffiti_colorshift_matt" ],
-    [ "Apocalypse Lavacore", "ab1_t1:lavatiger:amarr:mesh?orange_fire_polished;black_gunmetal_metallic;black_deadstar_matt;none:pattern?lavatiger_amarr;orange_burnt_mirror;black_gunmetal_metallic:respathinsert?base", "rock_lightgray_sand" ],
+    [ "Python Victorious Venom", "conb1_xx:tournament-xx-bs:concord:material?none;none;none;none:pattern?xx_prize;purple_graffiti_colorshift_polished;green_neon_graffiti_polished", "grey_blue_graffiti_colorshift_matt" ],
+    [ "Enforcer Victorious Venom", "conc1_t1:tournament-xx:concord:material?none;none;none;none:pattern?xx_prize;purple_graffiti_colorshift_polished;green_neon_graffiti_polished", "grey_blue_graffiti_colorshift_matt" ],
+    [ "Apocalypse Lavacore", "ab1_t1:lavatiger:amarr:material?orange_fire_polished;black_gunmetal_metallic;black_deadstar_matt;none:pattern?lavatiger_amarr;orange_burnt_mirror;black_gunmetal_metallic:respathinsert?base", "rock_lightgray_sand" ],
     [ "Skybreaker Sponsored Security", "uwf01_t1:crisis_upwell:concord:pattern?crisis_upwell;grey_graphite_polished;orange_bumble_bright_polished", "cosm_silver_brushed_011_004_096" ],
 ];
 

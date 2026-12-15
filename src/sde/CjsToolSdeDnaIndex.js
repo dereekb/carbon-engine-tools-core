@@ -16,7 +16,7 @@
  *
  *     <hull>:<faction>:<race>
  *
- * Everything after them is a named clause — `mesh?`, `pattern?`,
+ * Everything after them is a named clause — `material?`, `pattern?`,
  * `respathinsert?` — and **the clauses may appear in any order**. Two DNAs
  * differing only in clause order are the same DNA. So the index stores and
  * matches the parsed record, and nothing here compares whole DNA strings or
@@ -51,7 +51,7 @@ const SPACE_OBJECT_CATEGORIES = Object.freeze(new Set([ 6, 65 ]));
 
 /** Clause name in a DNA -> field name on a match record. */
 const CLAUSE_FIELDS = Object.freeze({
-    mesh: "mesh",
+    material: "material",
     pattern: "pattern",
     respathinsert: "resPathInsert"
 });
@@ -155,7 +155,7 @@ export function BuildDnaIndex(sde)
 
         entries.push({
             base,
-            mesh: null,
+            material: null,
             pattern: null,
             resPathInsert: null,
             typeID: type._key,
@@ -192,7 +192,7 @@ export function BuildDnaIndex(sde)
         const at = entries.length;
         const entry = {
             base,
-            mesh: null,
+            material: null,
             pattern: null,
             resPathInsert: null,
             typeID,
@@ -227,7 +227,7 @@ export function BuildDnaIndex(sde)
         // Materials are indexed as themselves, so "which skins use
         // black_gunmetal_metallic" is a lookup rather than a scan. They come
         // from both clauses because a material is the same thing in either.
-        for (const material of [ ...(entry.mesh?.split(";") ?? []), ...patternMaterials ])
+        for (const material of [ ...(entry.material?.split(";") ?? []), ...patternMaterials ])
         {
             if (material && material !== "none") Add(materials, material, at);
         }

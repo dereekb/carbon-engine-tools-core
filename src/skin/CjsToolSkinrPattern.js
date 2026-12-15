@@ -99,7 +99,7 @@ export class CjsToolSkinrPattern
         }
 
         let result = `${hullName}:${factionName}:${raceName}`;
-        if (mesh.some(value => value !== "none")) result += `:mesh?${mesh.join(";")}`;
+        if (mesh.some(value => value !== "none")) result += `:material?${mesh.join(";")}`;
 
         // Kept as authored rather than folded to "overlay": `normal` IS the
         // overlay blend, and the runtime resolves both to the same value, so

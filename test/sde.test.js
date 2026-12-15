@@ -96,7 +96,7 @@ test("joins skin and material-set identities into SOF DNA", () =>
     assert.equal(resolved.materialSetName, "Test Material Set");
     assert.equal(
         resolved.dna,
-        "rifter:angel:minmatar:mesh?metallic;paint;none;none:pattern?stripes;red;black"
+        "rifter:angel:minmatar:material?metallic;paint;none;none:pattern?stripes;red;black"
     );
     assert.equal(CreateSde().ResolveSkinDna(9001), resolved.dna);
     assert.equal(CreateSde().ResolveDna({ name: "Test Skin" }), resolved.dna);

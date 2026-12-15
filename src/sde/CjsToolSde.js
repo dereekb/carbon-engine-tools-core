@@ -571,7 +571,7 @@ function BuildSkinDna(dna, materialSet)
 
     if (mesh.some(value => value !== "none"))
     {
-        result.push(`mesh?${mesh.join(";")}`);
+        result.push(`material?${mesh.join(";")}`);
     }
 
     if (pattern.some(value => value !== "none"))

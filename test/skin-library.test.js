@@ -428,7 +428,7 @@ test("generates a SOF pattern carrying only SOF field names and value types", ()
     // The primary nanocoating sits in cosmetic slot 1, which this faction feeds
     // to material3 - NOT material1. A slot-order fallback would put it first.
     assert.equal(dna, "cf1_t1:caldaribase:caldari"
-        + ":mesh?none;none;plasmic_test;none"
+        + ":material?none;none;plasmic_test;none"
         + ":pattern?test-skin;none;none");
 
     // Every emitted field is one an EveSOFDataPattern class declares.
@@ -488,7 +488,7 @@ test("a hull with no faction falls back to slot order, and a patternless skin ha
     });
 
     assert.equal(factionID, null);
-    assert.equal(dna, "cf1_t1:caldaribase:caldari:mesh?plasmic_test;none;none;none");
+    assert.equal(dna, "cf1_t1:caldaribase:caldari:material?plasmic_test;none;none;none");
     assert.equal(pattern, null, "no pattern slot means no pattern to insert");
 });
 
@@ -576,7 +576,7 @@ test("serves a generated SOF pattern for a posted SKINR payload", async context 
     // to material3 - a slot-order fallback would put it first.
     assert.equal(body.factionID, 500029);
     assert.equal(body.dna, "cf1_t1:caldaribase:caldari"
-        + ":mesh?none;none;plasmic_test;none"
+        + ":material?none;none;plasmic_test;none"
         + ":pattern?test-skin;none;none");
     assert.equal(body.pattern.layer1.blendMode, "nested");
     assert.equal(typeof body.pattern.layer1.projectionTypeU, "number");

@@ -701,7 +701,7 @@ test("identifies a DNA by its first exact match, falling back to its base", asyn
 
     const root = `http://127.0.0.1:${server.address().port}/eve/latest/dna`;
     const Identify = dna => fetch(`${root}/identify?dna=${encodeURIComponent(dna)}`);
-    const skinDna = "rifter:angel:minmatar:mesh?metallic;paint;none;none:pattern?stripes;red;black";
+    const skinDna = "rifter:angel:minmatar:material?metallic;paint;none;none:pattern?stripes;red;black";
 
     const skin = await Identify(skinDna);
     const skinBody = await skin.json();
@@ -714,7 +714,7 @@ test("identifies a DNA by its first exact match, falling back to its base", asyn
     assert.equal(skinBody.dna, skinDna);
 
     // The clauses match in any order; the answer carries the record's own DNA.
-    const reordered = await Identify("rifter:angel:minmatar:pattern?stripes;red;black:mesh?metallic;paint;none;none");
+    const reordered = await Identify("rifter:angel:minmatar:pattern?stripes;red;black:material?metallic;paint;none;none");
     const reorderedBody = await reordered.json();
 
     assert.equal(reordered.status, 200);
