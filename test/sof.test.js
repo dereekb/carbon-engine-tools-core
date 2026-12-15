@@ -101,10 +101,9 @@ test("opens and reuses one GPU-free exact-build SOF catalog", async () =>
     assert.deepEqual((await first.ListHullPatterns("AB1_T1")), [ "alpha", "stripes" ]);
     assert.deepEqual((await first.ListHullPatterns("zz1_t1")), []);
     assert.equal((await first.ListHullPatterns("missing")), null);
-    assert.equal((await first.GetHull("AB1_T1")).name, "ab1_t1");
-    assert.deepEqual((await first.GetMaterial("GOLD")).parameters.PaintColor, [1, 2, 3, 4]);
-    // SOF accepts plain data and real objects by design: a plain {name, value} record flattens too.
-    assert.deepEqual((await first.GetMaterial("SILVER")).parameters.PaintColor, [5, 6, 7, 8]);
+    // Detail lookups are answered in lazy mode only (docs/reference/http-routes.md); a full catalog has no SOF library.
+    await assert.rejects(first.GetHull("AB1_T1"), /only in lazy load mode/);
+    await assert.rejects(first.GetMaterial("GOLD"), /only in lazy load mode/);
     assert.equal((await first.GetPatternHull("STRIPES", "AB1_T1")).layerAndProjection.length, 2);
     assert.equal((await first.GetPatternHull("stripes", "missing")), null);
     assert.deepEqual((await first.InspectDna("ab1_t1:amarrbase:amarr")), {
