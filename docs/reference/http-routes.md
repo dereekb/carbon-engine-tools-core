@@ -472,7 +472,7 @@ one 409, each with `error` and the `selection` it was given.
 `dna/identify` answers one whole DNA with the type, and the skin when it has
 one, that it belongs to: the same record `dna/resolve` gives for that type and
 skin. The first exact match of the DNA wins; failing that, the first exact match
-of its base `hull:faction:race`. The index models only the `mesh?`, `pattern?`
+of its base `hull:faction:race`. The index models only the `material?`, `pattern?`
 and `respathinsert?` clauses, so a DNA carrying any other clause matches only
 through its base. A skin's base carries the skin's faction, so such a skinned
 DNA usually answers 404, and a base that is a faction-only skin's DNA answers
