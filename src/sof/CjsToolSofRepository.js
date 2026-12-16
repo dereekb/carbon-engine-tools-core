@@ -1,6 +1,7 @@
 import { blue } from "@carbonenginejs/runtime/blue";
 import { EveSOF, EveSOFDNA } from "@carbonenginejs/runtime/sof";
 import { CjsToolBlueHost } from "../indexing/CjsToolBlueHost.js";
+import { CjsToolBuildSof } from "./CjsToolBuildSof.js";
 import { PrepareSofDefaults } from "./ExpandSofDefaults.js";
 
 const SOF_BASE_PATH = "res:/dx9/model/spaceobjectfactory";
@@ -138,6 +139,7 @@ export class CjsToolSofRepository
         if (this.#loadMode === "full")
         {
             sof = await this.#createSof({
+                source,
                 data: await this.#loadObject(source, SOF_DATA_PATH),
                 resFileIndex,
             });
@@ -146,6 +148,7 @@ export class CjsToolSofRepository
         {
             const indexed = new Set(resFileIndex);
             sof = await this.#createSof({
+                source,
                 lazyData: {
                     source: logicalPath => this.#loadObject(source, logicalPath),
                     // The index stands in for the monolithic catalog: a SOF data object
@@ -452,10 +455,10 @@ export class CjsToolSofCatalog
     /**
      * Builds the recommended SOF boundary: one plain model-values graph.
      *
-     * No class registry is supplied or needed. The runtime SOF layer emits JSON, so this
-     * route resolves no class names and imports no graph library; a consumer
-     * that wants objects builds them from the answer with the SOF's
-     * `BuildObjectFromValues(values)`, which needs every class the values name registered.
+     * No class registry is supplied or needed: the runtime SOF layer emits JSON. Only a DNA whose hull inlines
+     * documents loads the graph classes, to read them (`CjsToolBuildSof`). A consumer that wants objects builds
+     * them from the answer with the SOF's `BuildObjectFromValues(values)`, which needs every class the values name
+     * registered.
      */
     async BuildValuesAsync(dna, options = {})
     {
@@ -575,11 +578,17 @@ export class CjsToolSofCatalog
 
 }
 
-async function CreateRuntimeSof(options)
+/** The build's SOF, over its whole catalogue (`data`) or one that grows as records are asked for (`lazyData`). */
+async function CreateRuntimeSof({ source, data, ...options })
 {
-    return Object.hasOwn(options, "lazyData")
-        ? (await new EveSOF().Register(options))
-        : (await EveSOF.Create(options));
+    const sof = new CjsToolBuildSof(source);
+
+    if (data !== undefined && !sof.dataMgr.SetData(data))
+    {
+        throw new TypeError(`No SOF catalog in ${SOF_DATA_PATH} of ${source.target} ${source.build}`);
+    }
+
+    return sof.Register(options);
 }
 
 function CreateCatalogNames(resFileIndex)

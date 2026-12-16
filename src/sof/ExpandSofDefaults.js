@@ -1,9 +1,9 @@
 let runtimeDefaults;
 
 /**
- * Loads the graph-class families only when a caller explicitly asks for the
- * default-expanded SOF projection. The canonical sparse SOF path therefore
- * remains class-free and does not pay this module-evaluation cost.
+ * Loads the graph-class families, once, when something needs them: the
+ * default-expanded SOF projection, or a build that inlines a document, which
+ * resMan reads as an object. Opening a catalogue does not pay for them.
  */
 export async function PrepareSofDefaults()
 {

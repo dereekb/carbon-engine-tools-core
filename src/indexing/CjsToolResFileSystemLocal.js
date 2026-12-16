@@ -1,4 +1,4 @@
-import { BlueResFileSystemForm, BlueResFileSystemLocal } from "@carbonenginejs/runtime/blue";
+import { BlueFileUtil, BlueResFileSystemForm, BlueResFileSystemLocal } from "@carbonenginejs/runtime/blue";
 import { CjsToolIndexAnswerCatalog } from "./CjsToolIndexAnswerCatalog.js";
 
 /**
@@ -56,13 +56,14 @@ export class CjsToolResFileSystemLocal extends BlueResFileSystemLocal
     GetDirectoryContents(dir, results) { return this._index.GetDirectoryContents(this.ToResPath(dir), results); }
 
     /**
-     * The file's bytes, from the build.
+     * The file's bytes, from the build. A `.red` path reads the `.black` file the build holds, as Carbon's remote file
+     * system does (BlueResFileSystemRemote.cpp:38-43).
      * @adapted asynchronous, answering `{ form: "bytes", data }` (IBlueResFileSystem.js), read through the build's
      *   `Fetch`
      */
     async GetStreamFromPath(resPath, _request)
     {
-        const { bytes } = await this._source.Fetch(this.ToResPath(resPath));
+        const { bytes } = await this._source.Fetch(BlueFileUtil.substituteBlackForRedInFilename(this.ToResPath(resPath)));
         const data = bytes instanceof Uint8Array ? bytes
             : ArrayBuffer.isView(bytes) ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength) : new Uint8Array(bytes);
         return { form: BlueResFileSystemForm.BYTES, data };
