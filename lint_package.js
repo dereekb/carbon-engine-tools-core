@@ -159,7 +159,8 @@ async function LintJavaScript(file, lintErrors)
             // stripped before the check, which asked for PascalCase and made
             // every correctly-named getter an error.
             const isAccessor = Boolean(method[2]);
-            const name = method[3].replace(/^#/u, "");
+            // `#` and `_` mark a private or protected method; the name after them follows the rule.
+            const name = method[3].replace(/^[#_]/u, "");
 
             if ((isStatic || isAccessor) && !/^[a-z]/u.test(name))
             {
