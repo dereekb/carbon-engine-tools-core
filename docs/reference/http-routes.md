@@ -38,11 +38,11 @@ facets into one number; future facets extend `builds`.
 clamped to `builds.resources`. An older SDE may omit items; a newer one can
 name types whose resources do not yet exist, causing misleading model 404s.
 
-A pinned build is reported for both facets and can be sent to both. An SDE
-request means “at or below this build”: the repository probes it and, if absent,
-falls back to the newest prepared SDE at or below it, reporting the actual answering
-build with `source: "newest-prepared-fallback"`. SDE releases are less frequent
-than client releases, so this fallback is routine.
+A pinned build can be sent to both facets. An SDE request means “at or below this
+build”: a build that is neither prepared nor published falls back to the newest
+prepared SDE at or below it. `builds.sde` names the build that answers, and
+`sdeReason` is `"newest-prepared-fallback"` when it is not the one asked for.
+SDE releases are less frequent than client releases, so this fallback is routine.
 
 Neither side can enumerate existing build numbers. Passing a ceiling to the
 repository replaces a search for the next known build. An SDE build may never
@@ -519,8 +519,8 @@ the request fails rather than returning another world's data.
 
 Preparation is therefore forward-looking with a staleness fallback. A missing
 SDE is prepared on its first request by default (`--no-sde-auto-prepare`
-disables this), and when a newer one cannot be acquired the service answers from
-the **newest prepared SDE it has** rather than failing, because a stale SDE is
+disables this), and when a newer one is not or cannot be acquired the service answers
+from the **newest prepared SDE it has** rather than failing, because a stale SDE is
 the expected steady state and an older one generally cannot be re-acquired.
 Response headers report the SDE build that actually answered, so a consumer can
 always tell which one it is reading. A richer surface for reporting

@@ -49,6 +49,9 @@ export class CjsToolSdeArchive
 
     #latest = null;
 
+    /** Whether each build asked for is published, until the next check is due. */
+    #published = new Map();
+
     #now = null;
 
     /** Creates an archive reader with injectable network access for offline tests. */
@@ -111,6 +114,28 @@ export class CjsToolSdeArchive
             if (this.#latest === entry) this.#latest = null;
             throw error;
         }
+    }
+
+    /**
+     * Whether the channel publishes a build, asked without downloading it and kept until the next check is due, as the
+     * latest build is.
+     *
+     * @param {string} build The exact build.
+     * @returns {Promise<boolean>} Whether its archive is there.
+     */
+    async HasBuild(build)
+    {
+        const now = Number(this.#now());
+        const known = this.#published.get(build);
+        if (known !== undefined && known.expiresAt > now) return known.value;
+
+        const response = await this.#fetch(this.#archiveUrlTemplate.replace("{build}", build), {
+            method: "HEAD",
+            signal: AbortSignal.timeout(this.#timeoutMs)
+        });
+
+        this.#published.set(build, { expiresAt: now + utils.getEveLatestBuildCacheTTL(now), value: response.ok });
+        return response.ok;
     }
 
     /**

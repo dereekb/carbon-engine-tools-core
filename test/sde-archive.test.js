@@ -548,3 +548,32 @@ function Crc32(bytes)
 
     return result;
 }
+
+test("HasBuild asks the channel once for a build, and again after the answer expires or failed", async () =>
+{
+    const requests = [];
+    let now = 0, respond = url => ({ ok: url.includes("-3000-"), status: 403 });
+    const archive = new CjsToolSdeArchive({
+        archiveUrlTemplate: "https://channel.invalid/sde-{build}-jsonl.zip",
+        now: () => now,
+        async fetch(url, options)
+        {
+            requests.push([ options.method, url ]);
+            return respond(url);
+        }
+    });
+
+    assert.equal(await archive.HasBuild("3000"), true);
+    assert.equal(await archive.HasBuild("4000"), false);
+    assert.equal(await archive.HasBuild("4000"), false);
+    assert.deepEqual(requests, [
+        [ "HEAD", "https://channel.invalid/sde-3000-jsonl.zip" ],
+        [ "HEAD", "https://channel.invalid/sde-4000-jsonl.zip" ]
+    ]);
+
+    now = 2 * 24 * 60 * 60 * 1000;
+    respond = () => { throw new Error("offline"); };
+    await assert.rejects(() => archive.HasBuild("4000"), /offline/u);
+    respond = () => ({ ok: true, status: 200 });
+    assert.equal(await archive.HasBuild("4000"), true, "published since");
+});

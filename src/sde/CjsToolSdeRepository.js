@@ -80,6 +80,10 @@ export class CjsToolSdeRepository
      * required to. When the channel is unreachable, `latest` falls back to the
      * newest prepared database on disk rather than failing.
      *
+     * The build returned is the one that answers (`#AnsweringBuild`): a build
+     * with no SDE resolves to the newest prepared one at or below it, with
+     * `source: "newest-prepared-fallback"`.
+     *
      * This answers for the SDE alone and is free to lead the resources. Pairing
      * it with a resource build is a separate act, and the side that pairs them
      * is responsible for the rule that the SDE is never the newer of the two.
@@ -148,14 +152,17 @@ export class CjsToolSdeRepository
             // Recording is not the caller's business.
         }
 
+        const answering = await this.#AnsweringBuild(target, build, latest !== null);
+        const fellBack = fallback !== null || answering !== build;
+
         return Object.freeze({
             target: target.id,
             game: target.game,
             provider: target.provider,
             buildRef,
-            build,
-            releaseDate: latest?.releaseDate ?? null,
-            source: fallback !== null ? "newest-prepared-fallback" : latest?.source ?? "exact-build",
+            build: answering,
+            releaseDate: fellBack ? null : latest?.releaseDate ?? null,
+            source: fellBack ? "newest-prepared-fallback" : latest?.source ?? "exact-build",
             // A target answered by another target's SDE says so, so a caller
             // can tell borrowed data from its own. Absent when they are the same.
             borrowedFrom: requested.id === target.id ? null : target.id,
@@ -393,6 +400,24 @@ export class CjsToolSdeRepository
     }
 
     /**
+     * The build whose SDE answers a request for `build`: its own when it is
+     * prepared, or can be prepared on the first request; otherwise the newest
+     * prepared one at or below it. A build with neither stays as asked, and
+     * opening it reports why.
+     */
+    async #AnsweringBuild(target, build, isPublished)
+    {
+        const preparer = this.#preparers.get(target.id);
+
+        // A target without a channel never trails (see #ResolveOwnExport).
+        if (preparer === undefined) return build;
+        if (await this.#PreparedBuild(target, build) !== null) return build;
+        if (this.autoPrepare && (isPublished || await CanAcquire(preparer, build))) return build;
+
+        return await this.#NewestPreparedBuild(target, build) ?? build;
+    }
+
+    /**
      * Returns one exact build when its database is prepared on disk, or null.
      *
      * The exact-match counterpart to the newest-prepared search, for a manually
@@ -482,6 +507,19 @@ export class CjsToolSdeRepository
         return null;
     }
 
+}
+
+/** Whether a build's SDE can be acquired now; a channel that cannot be reached gives nothing. */
+async function CanAcquire(preparer, build)
+{
+    try
+    {
+        return await preparer.HasBuild(build);
+    }
+    catch
+    {
+        return false;
+    }
 }
 
 /** Open exact-build SDE source used by service and direct callers. */

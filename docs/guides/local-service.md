@@ -108,7 +108,8 @@ Generated artifacts are prepared on their first request by default: a missing
 EVE SDE downloads and prepares itself, and a missing audio library builds from
 the exact build's own indexed inputs through the runtime audio resource builder.
 Pass `--no-sde-auto-prepare` or `--no-audio-auto-prepare` to require
-deliberate preparation instead.
+deliberate preparation instead; an SDE request then answers from the newest
+prepared database at or below the build.
 
 An SDE `latest` reference resolves independently from the app/resource build,
 and the SDE is never guaranteed to match the current remote game build; when a
