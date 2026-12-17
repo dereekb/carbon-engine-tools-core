@@ -7,12 +7,18 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const rules = [
     [ "private document reference", /(?:^|[^\w.-])\/?docs[\\/](?:internal|research|projects|architecture|specifications|standards|decisions)[\\/]/iu ],
-    [ "private repository reference", /carbonenginejs[\\/]private-docs\b/iu ],
+    [ "private documentation repository", /carbonenginejs[\\/]private-docs\b/iu ],
     [ "agent workspace", /(?:^|[^\w.-])\.(?:agents|claude|codex)[\\/]/iu ],
     [ "machine path", /\b[A-Za-z]:[\\/](?:carbon|Users|ccpwgl|skindr|[\w-]*carbonenginejs)/iu ],
     // Lowercase forward-slash resource identifiers are valid; backslashes are filesystem paths.
-    [ "restricted drive path", /\b(?:[Qq]:[\\/]|[Rr]:\\|[R]:\/)/u ]
+    [ "restricted drive path", /\b(?:[Qq]:[\\/]|[Rr]:\\|[R]:\/)/u ],
+    // A comment says why, not where it was decided. "The plan, or null" and a class that is a plan are not citations.
+    [ "private plan citation", /\b[a-z][\w-]* plan,? (?:§|(?:steps?|layers?|items?|phases?|rules?|decisions?) \d|rules?:|\d+\.\d)/iu ],
+    [ "private decision citation", /\bbrief\s+decisions?\b|\bgap\s+list\s+[A-Z]\d|\brulings?\b/iu ]
 ];
+
+/** The text of a line that continues a comment, without the comment's own marks. */
+const COMMENT_LEAD = /^\s*(?:\/\/+|\*(?!\/)|#+)?\s*/u;
 
 /** Run Git without a shell, preserving NUL-separated names and blob bytes. */
 function git(args)
@@ -28,9 +34,13 @@ function scan(label, bytes)
     const lines = bytes.toString("utf8").split(/\r?\n/u);
     for (let i = 0; i < lines.length; i++)
     {
+        // With the next line's text, so a citation that wraps is found, on the line where it starts.
+        const next = i + 1 < lines.length ? lines[i + 1].replace(COMMENT_LEAD, "") : "";
+        const line = lines[i].trimEnd(), text = `${line} ${next}`;
         for (const [kind, pattern] of rules)
         {
-            if (!pattern.test(lines[i])) continue;
+            const match = pattern.exec(text);
+            if (match === null || match.index >= line.length) continue;
             console.error(`${JSON.stringify(label)}:${i + 1}: ${kind}`);
             count++;
         }

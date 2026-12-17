@@ -33,7 +33,11 @@ test("privacy checks inspect staged bytes and messages while allowing resource i
             "R" + ":/private", "r" + ":\\private",
             "docs/" + "internal/example.md", "docs\\" + "projects\\example.md",
             "https://github.com/carbonenginejs/" + "private-docs/blob/main/example",
-            ".claude" + "/notes", ".codex" + "/notes", ".agents" + "/notes"
+            ".claude" + "/notes", ".codex" + "/notes", ".agents" + "/notes",
+            "// Drawn last (character " + "plan, layer 8c).", "// Refused (graph " + "plan § 5).", "// The forms (graph " + "plan 2.2): a list",
+            "// It is left out (character " + "plan, Rules: Failure).", " * Left out (character " + "plan,\n * Rules: Failure).",
+            "// Meeting anything else throws (graph " + "plan\n  // § 5 item 12).",
+            "// The bake (layer 8 brief " + "decision 5)", "// The pick doors (gap " + "list R4)", "// Kept by a rul" + "ing"
         ];
         for (const value of blocked)
         {
@@ -43,12 +47,21 @@ test("privacy checks inspect staged bytes and messages while allowing resource i
             const result = lint("--staged");
             assert.equal(result.status, 1, value);
             assert.ok(!result.stderr.includes(value), "diagnostics must not repeat private text");
+            assert.match(result.stderr, /^"example\.txt":1: /u, "a citation that wraps is reported once, where it starts");
+            assert.equal(result.stderr.trim().split("\n").length, 1, value);
             fs.writeFileSync(path.join(root, "message"), value);
             assert.equal(lint("--commit-msg", "message").status, 1, value);
         }
         fs.writeFileSync(file, 'resPath = "r' + ':/texture.dds"; translate("r' + ':/", "res:/");');
         git("add", "example.txt");
         assert.equal(lint("--staged").status, 0);
+        // A plan that is an object, its layers, and a list of gaps are not citations.
+        fs.writeFileSync(file, [
+            "@param {CjsBlueTraversalPlan} plan The plan, or null.", "Null on a merged plan, whose plans answer.", "every plan layer, in order",
+            "The binding plan, the layout and the stage's output.", "the gap list is what is left to write", "the plan\n * 5 items are walked"
+        ].join("\n"));
+        git("add", "example.txt");
+        assert.equal(lint("--staged").status, 0, lint("--staged").stderr);
         fs.writeFileSync(file, "Q" + ":/unstaged");
         assert.equal(lint("--staged").status, 0, "working copy must not replace staged input");
         assert.equal(lint().status, 1);
