@@ -1,6 +1,6 @@
 # Archived character library builder
 
-Reference source from tools-core revision `9cf7fc8`. The builder, its
+Reference source from tools-core revision `9c38ba6`. The builder, its
 repository, its target policy and its build script are excluded from the live
 entry points, the service and the npm package. This directory is not an
 executable compatibility package.

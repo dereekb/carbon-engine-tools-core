@@ -1309,7 +1309,7 @@ test("redirects a build-shaped resource to its immutable content address", async
     const redirected = await fetch(`${origin}/eve/88/res/${shaderPath}`, { redirect: "manual" });
 
     // fetch always advertises gzip, so it is sent to the compressed address
-    // (7b6ab7b); ?gzip=false is the escape hatch back to the raw one.
+    // (ae928b0); ?gzip=false is the escape hatch back to the raw one.
     assert.equal(redirected.status, 302);
     assert.equal(redirected.headers.get("location"), `/resfiles/${address}.gz`);
     assert.equal(redirected.headers.get("vary"), "accept-encoding, range");
