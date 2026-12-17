@@ -3811,7 +3811,7 @@ function RequireResourceRequest(value)
 /** Whether a value is a URL rather than a reason token. */
 function IsUrl(value)
 {
-    return typeof value === "string" && /^https?:///u.test(value);
+    return typeof value === "string" && /^https?:\/\//u.test(value);
 }
 
 function MatchMetadataRoute(pathname)
