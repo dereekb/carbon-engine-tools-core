@@ -443,7 +443,7 @@ function jsTypeKey(type)
 /**
  * Carbon's overload sets for a class: own native declarations sharing a name
  * with different parameter types. A const / non-const pair is one entry, and a
- * default argument is not an overload (rule 9, "Not overloads").
+ * default argument is not an overload.
  * @param {object} doc Class schema document.
  * @returns {Map<string, object[]>} Name -> overload declarations (two or more).
  */
@@ -524,7 +524,7 @@ function sameParameterNames(method, overloads)
  * Checks each Carbon overload set against the class's methods: every overload
  * covered exactly once, by a `Name__Discriminator` method or by the bare name;
  * a bare name marked `@meta.adapted` or `@meta.notSupported` while every
- * overload has its own method is the router of rule 9; a JS method named after
+ * overload has its own method is the router between them; a JS method named after
  * a Carbon `<Name>Internal` funnel covers the set.
  * @param {Map<string, object[]>} sets From deriveOverloadSets.
  * @param {object[]} methods Parsed JS methods (name, parameters, implStatusNames).
@@ -547,7 +547,7 @@ export function compareOverloads(sets, methods, options = {})
     {
         const variants = methods.filter(method => method.name.replace(/^_/, "").startsWith(`${name}__`));
         const bare = byName.get(name) || null;
-        // Rule 9's type-tagged funnel: the overloads only compute a tag and call
+        // A type-tagged funnel: the overloads only compute a tag and call
         // `<Name>Internal`, which JS exposes instead (Tr2VariableStore.h:70-80).
         const funnel = nativeNames.has(`${name}Internal`) ? byName.get(`${name}Internal`) || null : null;
         if (funnel) credited.add(funnel.name);
@@ -587,14 +587,14 @@ export function compareOverloads(sets, methods, options = {})
         if (bare)
         {
             credited.add(bare.name);
-            // When variants cover every overload, the bare name is rule 9's router
+            // When variants cover every overload, the bare name is their router
             // (marked adapted or notSupported) and keeps none. Otherwise it keeps one;
             // its status says nothing either way (an argument-order adaptation is adapted too).
             if (uncovered.length === 1) covered.set(uncovered.shift(), [ bare.name ]);
             else if (uncovered.length)
             {
-                // Rule 9: the bare name keeps "the overload JavaScript represents
-                // natively, or the shorter one". Arity first, then native types, then length.
+                // The bare name keeps the overload JavaScript represents
+                // natively, or the shorter one. Arity first, then native types, then length.
                 const count = bare.parameters?.length;
                 let fit = uncovered.filter(overload => (overload.parameters || []).length === count);
                 if (fit.length !== 1)

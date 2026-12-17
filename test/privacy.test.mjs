@@ -37,7 +37,9 @@ test("privacy checks inspect staged bytes and messages while allowing resource i
             "// Drawn last (character " + "plan, layer 8c).", "// Refused (graph " + "plan § 5).", "// The forms (graph " + "plan 2.2): a list",
             "// It is left out (character " + "plan, Rules: Failure).", " * Left out (character " + "plan,\n * Rules: Failure).",
             "// Meeting anything else throws (graph " + "plan\n  // § 5 item 12).",
-            "// The bake (layer 8 brief " + "decision 5)", "// The pick doors (gap " + "list R4)", "// Kept by a rul" + "ing"
+            "// The bake (layer 8 brief " + "decision 5)", "// The pick doors (gap " + "list R4)", "// Kept by a rul" + "ing",
+            "// The output is returned (ru" + "le 11).", "// Read from the class (agent-rules ru" + "le 8)", 'test("find' + 'ing 12: the count")',
+            "// Refused for now (avatar-shaders " + "plan)"
         ];
         for (const value of blocked)
         {
@@ -58,7 +60,8 @@ test("privacy checks inspect staged bytes and messages while allowing resource i
         // A plan that is an object, its layers, and a list of gaps are not citations.
         fs.writeFileSync(file, [
             "@param {CjsBlueTraversalPlan} plan The plan, or null.", "Null on a merged plan, whose plans answer.", "every plan layer, in order",
-            "The binding plan, the layout and the stage's output.", "the gap list is what is left to write", "the plan\n * 5 items are walked"
+            "The binding plan, the layout and the stage's output.", "the gap list is what is left to write", "the plan\n * 5 items are walked",
+            "parses to exactly its end (Rule 1)", "Rule 1 requires it", "recorded in the binding plan)", "(the pass-global plan)"
         ].join("\n"));
         git("add", "example.txt");
         assert.equal(lint("--staged").status, 0, lint("--staged").stderr);

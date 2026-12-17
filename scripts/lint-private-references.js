@@ -7,13 +7,15 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const rules = [
     [ "private document reference", /(?:^|[^\w.-])\/?docs[\\/](?:internal|research|projects|architecture|specifications|standards|decisions)[\\/]/iu ],
-    [ "private documentation repository", /carbonenginejs[\\/]private-docs\b/iu ],
+    [ "private repository reference", /carbonenginejs[\\/]private-docs\b/iu ],
     [ "agent workspace", /(?:^|[^\w.-])\.(?:agents|claude|codex)[\\/]/iu ],
     [ "machine path", /\b[A-Za-z]:[\\/](?:carbon|Users|ccpwgl|skindr|[\w-]*carbonenginejs)/iu ],
     // Lowercase forward-slash resource identifiers are valid; backslashes are filesystem paths.
     [ "restricted drive path", /\b(?:[Qq]:[\\/]|[Rr]:\\|[R]:\/)/u ],
     // A comment says why, not where it was decided. "The plan, or null" and a class that is a plan are not citations.
-    [ "private plan citation", /\b[a-z][\w-]* plan,? (?:§|(?:steps?|layers?|items?|phases?|rules?|decisions?) \d|rules?:|\d+\.\d)/iu ],
+    [ "private plan citation", /\b[a-z][\w-]* plan,? (?:§|(?:steps?|layers?|items?|phases?|rules?|decisions?) \d|rules?:|\d+\.\d)|\((?!the |its |this )[a-z][\w-]*-[\w-]* plan\)/iu ],
+    // "Rule 1" of a public page is stated there; a lower-case rule number in brackets points at a list a reader cannot see.
+    [ "private rule or finding", /\((?:[a-z-]+ )?rule \d|\b(?:agent|skill|agent-rules|carbonenginejs) rule \d|\b[Ff]indings? \d/u ],
     [ "private decision citation", /\bbrief\s+decisions?\b|\bgap\s+list\s+[A-Z]\d|\brulings?\b/iu ]
 ];
 
