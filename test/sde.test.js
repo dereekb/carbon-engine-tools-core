@@ -42,6 +42,21 @@ function CreateSde()
     });
 }
 
+test("a skin's types are the ones it declares and every one its licences name, whichever field case they use", () =>
+{
+    const sde = new CjsToolSde({
+        skins: { 1: { types: [ 30, 10 ] }, 2: {}, 3: {} },
+        skinLicenses: {
+            100: { skinID: 1, typeID: 20 }, 101: { skinID: 2, typeID: 40 }, 102: { skinId: 1, typeId: 10 },
+            103: { skinID: 2, typeID: 5 }, 104: { skinID: 2 }, 105: { typeID: 7 }
+        }
+    });
+
+    assert.deepEqual([ ...sde.GetSkinTypeIDs(1) ], [ "10", "20", "30" ]);
+    assert.deepEqual([ ...sde.GetSkinTypeIDs("2") ], [ "5", "40" ]);
+    assert.deepEqual([ ...sde.GetSkinTypeIDs(3) ], []);
+});
+
 test("resolves names, type IDs, and shared graphic IDs deterministically", () =>
 {
     const sde = CreateSde();

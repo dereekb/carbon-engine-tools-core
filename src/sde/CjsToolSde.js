@@ -16,6 +16,9 @@ export class CjsToolSde
 
     #skinLicenses = null;
 
+    /** The type IDs the licences give each skin, by skin ID. */
+    #licensedTypeIDs = null;
+
     #materialSets = null;
 
     #graphicMaterialSets = null;
@@ -33,6 +36,7 @@ export class CjsToolSde
         this.#skins = ToRecordMap(data.skins);
         this.#skinMaterials = ToRecordMap(data.skinMaterials);
         this.#skinLicenses = ToRecordMap(data.skinLicenses);
+        this.#licensedTypeIDs = IndexLicensedTypes(this.#skinLicenses);
         this.#materialSets = ToRecordMap(data.materialSets);
         this.#graphicMaterialSets = ToRecordMap(data.graphicMaterialSets);
         this.#groups = ToRecordMap(data.groups);
@@ -86,16 +90,7 @@ export class CjsToolSde
             "typeId"
         )));
 
-        for (const license of this.#skinLicenses.values())
-        {
-            const licenseSkinID = NormalizeOptionalId(GetFirst(license, "skinID", "skinId"));
-            const licenseTypeID = NormalizeOptionalId(GetFirst(license, "typeID", "typeId"));
-
-            if (licenseSkinID === normalizedSkinID && licenseTypeID)
-            {
-                result.add(licenseTypeID);
-            }
-        }
+        for (const typeID of this.#licensedTypeIDs.get(normalizedSkinID) ?? []) result.add(typeID);
 
         return Object.freeze([ ...result ].sort(CompareIds));
     }
@@ -672,6 +667,24 @@ function NormalizeRecord(id, value)
         : value;
 
     return Object.freeze({ ...payload, id: NormalizeId(value.id ?? id) });
+}
+
+/** Groups the licences' type IDs by skin once, so that asking for every skin does not go through every licence each time. */
+function IndexLicensedTypes(licenses)
+{
+    const result = new Map();
+
+    for (const license of licenses.values())
+    {
+        const skinID = NormalizeOptionalId(GetFirst(license, "skinID", "skinId"));
+        const typeID = NormalizeOptionalId(GetFirst(license, "typeID", "typeId"));
+
+        if (!skinID || !typeID) continue;
+        if (!result.has(skinID)) result.set(skinID, []);
+        result.get(skinID).push(typeID);
+    }
+
+    return result;
 }
 
 function IndexTypeNames(types)

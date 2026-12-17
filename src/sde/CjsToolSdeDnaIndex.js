@@ -26,11 +26,11 @@
  *
  * ## What it costs
  *
- * One pass over the skins, and one over the licences to group them by skin
- * first. That grouping is the whole reason this does not call
- * `GetSkinTypeIDs`, which rescans every licence per skin: at roughly 7,000
- * skins and 11,800 licences that is 80 million comparisons for an answer one
- * pass already has.
+ * One pass over the skins, and one over the licences to group them by skin.
+ * Resolving each skin asks `GetSkinTypeIDs`, which looks the skin's licences up
+ * in `CjsToolSde`'s own grouping: going through every licence for every skin was
+ * roughly 7,000 times 11,800 comparisons, over three seconds in which the
+ * service answered nothing else.
  */
 
 /** A clause segment: a name, `?`, and a `;`-joined body. */
